@@ -1,0 +1,108 @@
+{{- /*
+Draws one octave of a scale as slots, one per half step. The notes are tab,
+low to high, for a C harmonica, and the spacing is worked out from them.
+
+  {{ partial "scale.html" (dict "page" .Page "notes" "-2 -3' 4 -4' -4 -5 6" "position" 2 "whole" true) }}
+
+With "whole", it also shows the other octaves and a chart of the harmonica.
+*/ -}}
+{{- $whole := .whole -}}
+{{- $position := .position -}}
+{{- $blow := slice 0 4 7 12 16 19 24 28 31 36 -}}
+{{- $draw := slice 2 7 11 14 17 21 23 26 29 33 -}}
+{{- $names := slice "C" "D♭" "D" "E♭" "E" "F" "G♭" "G" "A♭" "A" "B♭" "B" -}}
+{{- $notes := findRE `\S+` .notes -}}
+{{- $slots := dict -}}
+{{- $root := 0 -}}
+{{- $step := 0 -}}
+{{- range $i, $note := $notes -}}
+  {{- if not (findRE `^-?(10|[1-9])'{0,3}$` $note) -}}
+    {{- errorf "%s: invalid note %q in a scale" $.page.File.Path $note -}}
+  {{- else -}}
+    {{- $hole := int (strings.Trim $note "-'") -}}
+    {{- $pitch := sub (index (cond (hasPrefix $note "-") $draw $blow) (sub $hole 1)) (strings.Count "'" $note) -}}
+    {{- if eq $i 0 -}}{{- $root = $pitch -}}{{- end -}}
+    {{- $step = sub $pitch $root -}}
+    {{- $slots = merge $slots (dict (string $step) $note) -}}
+  {{- end -}}
+{{- end -}}
+{{- if or (ne $step 12) (ne (len $slots) (len $notes)) -}}
+  {{- errorf "%s: scale notes must run up exactly one octave" .page.File.Path -}}
+{{- end -}}
+{{- /* Every pitch you can get by playing or bending, and its tab. A hole bends
+       down from its higher reed to just above its lower one. */ -}}
+{{- $playable := dict -}}
+{{- /* Where each of those notes sits in the harmonica chart. Row 4 is the hole numbers. */ -}}
+{{- $cells := slice -}}
+{{- range $i, $b := $blow -}}
+  {{- $d := index $draw $i -}}
+  {{- $hole := add $i 1 -}}
+  {{- $playable = merge $playable (dict (string $b) (string $hole) (string $d) (printf "-%d" $hole)) -}}
+  {{- $cells = $cells | append (dict "hole" $hole "row" 3 "pitch" $b) (dict "hole" $hole "row" 5 "pitch" $d) -}}
+  {{- $high := math.Max $b $d | int -}}
+  {{- $bends := sub $high (math.Min $b $d | int) 1 -}}
+  {{- if gt $bends 0 -}}
+    {{- range seq $bends -}}
+      {{- $playable = merge $playable (dict (string (sub $high .)) (printf "%s%d%s" (cond (gt $d $b) "-" "") $hole (strings.Repeat . "'"))) -}}
+      {{- $cells = $cells | append (dict "hole" $hole "row" (cond (gt $d $b) (add 5 .) (sub 3 .)) "pitch" (sub $high .)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- /* Draw 2 and blow 3 are the same note. Outside 1st position, draw 2 is the usual choice. */ -}}
+{{- if ne $position 1 }}{{ $playable = merge $playable (dict "7" "-2") }}{{ end -}}
+<div class="scale not-prose{{ if $whole }} is-whole{{ end }}" data-position="{{ $position }}">
+  {{- /* Note names for a C harmonica. scale-picker.js updates them for other keys. */ -}}
+  <div class="scale-diagrams">
+  <div class="scale-slots">
+  <div class="scale-names">
+    {{- range $step := seq 0 (cond $whole 11 12) }}
+    <span{{ if index $slots (string $step) }} data-step="{{ $step }}">{{ index $names (mod (add $root $step) 12) }}{{ else }}>{{ end }}</span>
+    {{- end }}
+  </div>
+  {{- /* The octave as written, ending on the home note. With "whole", every
+         octave instead, in rows of 12 since each row carries on into the next. */ -}}
+  {{- range $octave := cond $whole (seq -3 3) (slice 0) }}
+  {{- $start := add $root (mul 12 $octave) }}
+  {{- if and (gt $start -12) (le $start 36) }}
+  <div class="scale-row">
+    {{- range $step := seq 0 (cond $whole 11 12) }}
+    {{- $pitch := add $start $step }}
+    {{- $note := index $slots (string $step) }}
+    {{- if or (lt $pitch 0) (gt $pitch 36) }}
+    <span class="is-outside" aria-hidden="true"></span>
+    {{- else if not $note }}
+    <span aria-hidden="true"></span>
+    {{- else }}
+      {{- if $octave }}{{ $note = index $playable (string $pitch) }}{{ end }}
+      {{- with $note }}
+    <b class="{{ cond (hasPrefix . "-") "is-draw" "is-blow" }}">{{ . }}</b>
+      {{- else }}
+    <span class="is-missing" role="img" aria-label="missing note">×</span>
+      {{- end }}
+    {{- end }}
+    {{- end }}
+  </div>
+  {{- end }}
+  {{- end }}
+  </div>
+  {{- if $whole }}
+  <div class="scale-harp" role="img" aria-label="Where these notes are on the harmonica">
+    {{- range $row, $label := dict "2" "bend" "3" "blow" "5" "draw" "6" "bend" }}
+    <span class="harp-label" style="grid-area: {{ int $row }} / 1">{{ $label }}</span>
+    {{- end }}
+    {{- range seq 10 }}
+    <span class="harp-hole" style="grid-area: 4 / {{ add . 1 }}">{{ . }}</span>
+    {{- end }}
+    {{- range $cells }}
+    {{- $step := mod (sub (add .pitch 36) $root) 12 }}
+    {{- $area := printf "grid-area: %d / %d" .row (add .hole 1) | safeCSS }}
+    {{- if index $slots (string $step) }}
+    <b class="{{ cond (lt .row 4) "is-blow" "is-draw" }}" data-step="{{ $step }}" style="{{ $area }}">{{ index $names (mod .pitch 12) }}</b>
+    {{- else }}
+    <span class="harp-skip" style="{{ $area }}"></span>
+    {{- end }}
+    {{- end }}
+  </div>
+  {{- end }}
+  </div>
+</div>

@@ -1,0 +1,41 @@
+{{- /*
+Renders 10-hole diatonic harmonica tab, optionally with lyrics under each note.
+
+  {{< harptab key="C" position="2nd" >}}
+  4:Twin- 4:kle 6:twin- 6:kle | -6:lit- -6:tle 6:star
+  {{< /harptab >}}
+
+  4    blow hole 4        -4   draw hole 4
+  -3'  half-step bend     -3'' whole-step bend     -3''' step-and-a-half bend
+  |    bar line           4:la note with a lyric
+*/ -}}
+{{- $key := .Get "key" -}}
+{{- $position := .Get "position" -}}
+<div class="harptab not-prose">
+  {{- if or $key $position }}
+  <p class="harptab-meta">
+    {{- with $key }}{{ . }} harmonica{{ end }}
+    {{- if and $key $position }} · {{ end }}
+    {{- with $position }}{{ . }} position{{ end -}}
+  </p>
+  {{- end }}
+  {{- range split (strings.TrimSpace .Inner) "\n" }}
+  {{- with findRE `\S+` . }}
+  <div class="harptab-line">
+    {{- range . }}
+      {{- if eq . "|" }}
+    <span class="harptab-bar" aria-hidden="true"></span>
+      {{- else }}
+        {{- $parts := split . ":" }}
+        {{- $note := index $parts 0 }}
+        {{- if not (findRE `^-?(10|[1-9])'{0,3}$` $note) }}
+          {{- errorf "harptab: invalid note %q: %s" $note $.Position }}
+        {{- end }}
+    <span class="harptab-note {{ cond (hasPrefix $note "-") "is-draw" "is-blow" }}"><b>{{ $note }}</b>
+        {{- if gt (len $parts) 1 }}<i>{{ index $parts 1 }}</i>{{ end }}</span>
+      {{- end }}
+    {{- end }}
+  </div>
+  {{- end }}
+  {{- end }}
+</div>

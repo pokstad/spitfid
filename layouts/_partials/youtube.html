@@ -1,0 +1,7 @@
+{{- /* Embedded YouTube video for a song. Front matter: youtube: <video id>.
+       Uses the no-cookie domain and loads lazily so the page stays light. */ -}}
+{{- with .Params.youtube -}}
+<figure class="song-video">
+<iframe src="https://www.youtube-nocookie.com/embed/{{ . }}" title="{{ $.Title }}{{ with $.Params.artist }} by {{ . }}{{ end }} on YouTube" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</figure>
+{{- end -}}

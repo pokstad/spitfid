@@ -1,0 +1,19 @@
+{{- /* Table of which harmonica to use for a song's key in each position. */ -}}
+{{- $names := partial "music/fifths.html" -}}
+{{- $keys := slice (slice "C" 0) (slice "D" 2) (slice "E" 4) (slice "F" -1) (slice "G" 1) (slice "A" 3) (slice "B" 5) -}}
+<table>
+  <thead>
+    <tr><th>Song in</th><th>1st position</th><th>2nd position</th><th>3rd position</th><th>4th position</th></tr>
+  </thead>
+  <tbody>
+    {{- range $keys }}
+    <tr>
+      <th>{{ index . 0 }}</th>
+      {{- $tonic := index . 1 }}
+      {{- range $position := seq 4 }}
+      <td>{{ index $names (add 4 (sub $tonic (sub $position 1))) }} harp</td>
+      {{- end }}
+    </tr>
+    {{- end }}
+  </tbody>
+</table>

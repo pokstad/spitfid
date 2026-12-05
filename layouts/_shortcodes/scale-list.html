@@ -1,0 +1,14 @@
+{{- /* Compact list of the scales in one position: {{< scale-list 2 >}} */ -}}
+{{- $position := int (.Get 0) -}}
+<div class="scale-list not-prose">
+  <p class="scale-list-key">Key of {{ partial "position-key.html" $position }}</p>
+  {{- range (site.GetPage "/scales").Pages }}
+  {{- $page := . }}
+  {{- with index .Params.positions (string $position) }}
+  <div class="scale-entry">
+    <a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a>
+    {{ partial "scale.html" (dict "page" $page "notes" . "position" $position "whole" false) }}
+  </div>
+  {{- end }}
+  {{- end }}
+</div>

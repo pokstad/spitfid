@@ -1,0 +1,2 @@
+{{- /* The key of a position on a C harmonica. scale-picker.js updates it for other keys. */ -}}
+<span class="scale-key" data-position="{{ . }}">{{ index (slice "C" "G" "D" "A") (sub . 1) }}</span>

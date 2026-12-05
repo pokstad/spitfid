@@ -1,0 +1,31 @@
+{{- /* Lists every page in the section, with position and scale filters. */ -}}
+{{- $pages := .Page.RegularPages.ByTitle -}}
+{{- $positions := slice -}}
+{{- $scales := slice -}}
+{{- range $pages -}}
+  {{- $positions = $positions | append .Params.position -}}
+  {{- range .Params.scales }}{{ $scales = $scales | append . }}{{ end -}}
+{{- end -}}
+{{- if gt (len $pages) 1 }}
+{{- $js := resources.Get "js/catalog.js" | minify | fingerprint }}
+<form class="picker catalog-picker not-prose" autocomplete="off" hidden>
+  <label>Position <select name="position">
+    <option value="">All positions</option>
+    {{- range sort (uniq $positions) }}<option value="{{ . }}">{{ humanize . }}</option>{{ end }}
+  </select></label>
+  <label>Scale <select name="scale">
+    <option value="">All scales</option>
+    {{- range sort (uniq $scales) }}<option>{{ . }}</option>{{ end }}
+  </select></label>
+</form>
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+{{- end }}
+<div class="catalog not-prose">
+  {{- range $pages }}
+  <div class="catalog-item" data-position="{{ .Params.position }}" data-scales="{{ .Params.scales | jsonify }}">
+    <a class="catalog-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+    <p class="tune-info">{{ partial "tune-info.html" . }}</p>
+  </div>
+  {{- end }}
+</div>
+<p class="catalog-empty" role="status" hidden>Nothing here for that position and scale yet. Try another combination.</p>

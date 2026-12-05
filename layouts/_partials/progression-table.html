@@ -1,0 +1,60 @@
+{{- /*
+The chords of a progression page in each of its keys, and the harmonica to use.
+Front matter:
+
+  numerals: [I, ♭VII, IV]   chords counted from the song's key: upper case is
+                            major, lower case minor, ♭ a half step lower, 7 a seventh
+  position: 2               the position to play in
+  scales: [Mixolydian]      titles of pages in the Scales section
+  keys: [D, A, Em]          song keys to show; "m" marks a minor key
+
+Song pages with "progression: <this page's title>" are listed under Play along.
+*/ -}}
+{{- $page := . -}}
+{{- $names := partial "music/fifths.html" -}}
+{{- $degrees := dict "i" 0 "ii" 2 "iii" 4 "iv" -1 "v" 1 "vi" 3 "vii" 5 "♭iii" -3 "♭vi" -4 "♭vii" -2 -}}
+{{- $tonics := dict "C" 0 "G" 1 "D" 2 "A" 3 "E" 4 "B" 5 "F" -1 -}}
+{{- $scalesPage := site.GetPage "/scales" -}}
+{{- $links := slice -}}
+{{- range .Params.scales -}}
+  {{- with index (where $scalesPage.Pages "Title" .) 0 -}}
+    {{- $links = $links | append (printf `<a href="%s">%s</a>` .RelPermalink .Title) -}}
+  {{- else -}}
+    {{- errorf "%s: no scale called %q in the Scales section" $page.File.Path . -}}
+  {{- end -}}
+{{- end -}}
+<p class="progression-info">Play in <strong>{{ humanize .Params.position }} position</strong>. Scales to try: {{ delimit $links ", " | safeHTML }}</p>
+<table>
+  <thead><tr><th>Song in</th><th>Chords</th><th>Harmonica</th></tr></thead>
+  <tbody>
+    {{- range .Params.keys }}
+    {{- $tonic := index $tonics (strings.TrimSuffix "m" .) }}
+    {{- if eq $tonic nil }}{{ errorf "%s: unknown key %q" $page.File.Path . }}{{ end }}
+    {{- $chords := slice }}
+    {{- range $page.Params.numerals }}
+      {{- $numeral := strings.TrimSuffix "7" . }}
+      {{- $degree := index $degrees (lower $numeral) }}
+      {{- if eq $degree nil }}{{ errorf "%s: unknown chord %q" $page.File.Path . }}{{ end }}
+      {{- $chords = $chords | append (printf "%s%s%s" (index $names (add 4 $tonic $degree)) (cond (eq $numeral (lower $numeral)) "m" "") (cond (hasSuffix . "7") "7" "")) }}
+    {{- end }}
+    <tr>
+      <th>{{ strings.TrimSuffix "m" . }}{{ if hasSuffix . "m" }} minor{{ end }}</th>
+      <td>{{ delimit $chords " " }}</td>
+      <td>{{ index $names (add 4 (sub $tonic (sub $page.Params.position 1))) }} harp</td>
+    </tr>
+    {{- end }}
+  </tbody>
+</table>
+{{- with where (site.GetPage "/songs").RegularPages "Params.progression" .Title }}
+<h2 id="play-along">Play along</h2>
+<p>Recordings that use this progression and have a harmonica part.</p>
+<ul class="play-along">
+  {{- range . }}
+  <li>
+    <a href="{{ .RelPermalink }}"><strong>{{ .Title }}</strong></a> · {{ .Params.artist }}, <em>{{ .Params.album }}</em>
+    <span class="play-along-info">{{ partial "tune-info.html" . }}</span>
+    {{ .Params.note }}
+  </li>
+  {{- end }}
+</ul>
+{{- end }}

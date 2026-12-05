@@ -1,0 +1,12 @@
+{{- /* Every progression in the section, as Markdown so the headings appear in
+       the table of contents. */ -}}
+{{- range .Page.Pages }}
+
+## {{ .Title }}
+
+<p class="progression-info">{{ partial "progression-info.html" . }}</p>
+
+{{ .Content }}
+
+<p><a class="more-link" href="{{ .RelPermalink }}">Chords and harmonicas in common keys</a></p>
+{{- end }}

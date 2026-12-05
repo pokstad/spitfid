@@ -1,0 +1,39 @@
+baseURL: 'https://pokstad.com/harpo/'
+locale: 'en-us'
+title: 'Spit and Git'
+enableRobotsTXT: true
+
+params:
+  description: 'Spit fiddle and git fiddle: learn harmonica, and play it alongside a guitar'
+  navbar:
+    displayTitle: true
+    displayLogo: false
+  footer:
+    displayCopyright: false
+
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+  highlight:
+    noClasses: false
+
+# Give every section Hextra's docs layout (sidebar, table of contents, pager).
+cascade:
+  - type: docs
+    target:
+      path: '{/lessons,/lessons/**,/scales,/scales/**,/riffs,/riffs/**,/songs,/songs/**,/guitar,/guitar/**,/tools,/tools/**}'
+
+menus:
+  main:
+    - { name: Lessons, pageRef: /lessons, weight: 10 }
+    - { name: Scales, pageRef: /scales, weight: 15 }
+    - { name: Riffs, pageRef: /riffs, weight: 20 }
+    - { name: Songs, pageRef: /songs, weight: 30 }
+    - { name: Guitar, pageRef: /guitar, weight: 35 }
+    - { name: Tools, pageRef: /tools, weight: 40 }
+    - { name: Search, weight: 50, params: { type: search } }
+
+module:
+  imports:
+    - path: github.com/imfing/hextra

@@ -1,0 +1,30 @@
+{{- /*
+One line describing a riff or song, from its front matter:
+
+  harp: C                     key of the harmonica
+  position: 2                 1 to 4
+  scales: [Minor pentatonic]  titles of pages in the Scales section
+
+The key of the tune is worked out from the harp and position.
+*/ -}}
+{{- /* Each position is a fifth above the one before it. */ -}}
+{{- $fifths := slice "D♭" "A♭" "E♭" "B♭" "F" "C" "G" "D" "A" "E" "B" "F♯" "C♯" "G♯" "D♯" -}}
+{{- $page := . -}}
+{{- $harp := -1 -}}
+{{- range $i, $key := first 12 $fifths -}}
+  {{- if eq $key $page.Params.harp -}}{{- $harp = $i -}}{{- end -}}
+{{- end -}}
+{{- if or (lt $harp 0) (not (in (slice 1 2 3 4) .Params.position)) (not .Params.scales) -}}
+  {{- errorf "%s: needs a harp (such as C or B♭), a position from 1 to 4, and scales" .File.Path -}}
+{{- else -}}
+  {{- $scalesPage := site.GetPage "/scales" -}}
+  {{- $links := slice -}}
+  {{- range .Params.scales -}}
+    {{- with index (where $scalesPage.Pages "Title" .) 0 -}}
+      {{- $links = $links | append (printf `<a href="%s">%s</a>` .RelPermalink .Title) -}}
+    {{- else -}}
+      {{- errorf "%s: no scale called %q in the Scales section" $page.File.Path . -}}
+    {{- end -}}
+  {{- end -}}
+  {{ .Params.harp }} harp · {{ humanize .Params.position }} position · key of {{ index $fifths (add $harp (sub .Params.position 1)) }} · {{ delimit $links ", " | safeHTML }}
+{{- end -}}

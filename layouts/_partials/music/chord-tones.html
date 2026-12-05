@@ -1,0 +1,20 @@
+{{- /*
+The pitch classes in a chord symbol such as "Em", "Cadd9", "G7" or "C/B".
+Returns nil if the symbol can't be read.
+*/ -}}
+{{- $root := index (findRE `^[A-G](♯|♭|#|b)?` .) 0 -}}
+{{- $tones := slice -}}
+{{- if $root -}}
+  {{- $parts := split (strings.TrimPrefix $root .) "/" -}}
+  {{- $quality := index $parts 0 -}}
+  {{- $r := partial "music/pitch.html" $root -}}
+  {{- $minor := and (hasPrefix $quality "m") (not (hasPrefix $quality "maj")) -}}
+  {{- $third := cond $minor 3 4 -}}
+  {{- if in $quality "sus2" }}{{ $third = 2 }}{{ else if in $quality "sus4" }}{{ $third = 5 }}{{ end -}}
+  {{- $steps := slice 0 $third 7 -}}
+  {{- if in $quality "maj7" }}{{ $steps = $steps | append 11 }}{{ else if in $quality "7" }}{{ $steps = $steps | append 10 }}{{ end -}}
+  {{- if in $quality "9" }}{{ $steps = $steps | append 2 }}{{ end -}}
+  {{- range $steps }}{{ $tones = $tones | append (mod (add $r . ) 12) }}{{ end -}}
+  {{- with index $parts 1 }}{{ $tones = $tones | append (partial "music/pitch.html" .) }}{{ end -}}
+{{- end -}}
+{{- return (cond (gt (len $tones) 0) (uniq $tones) nil) -}}

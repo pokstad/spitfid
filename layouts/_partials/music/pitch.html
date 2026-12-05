@@ -1,0 +1,6 @@
+{{- /* The pitch class (0 = C to 11 = B) of a note name such as "F♯" or "Bb". */ -}}
+{{- $base := index (dict "C" 0 "D" 2 "E" 4 "F" 5 "G" 7 "A" 9 "B" 11) (substr . 0 1) -}}
+{{- $shift := 0 -}}
+{{- if in (slice "♯" "#") (strings.TrimPrefix (substr . 0 1) .) }}{{ $shift = 1 }}{{ end -}}
+{{- if in (slice "♭" "b") (strings.TrimPrefix (substr . 0 1) .) }}{{ $shift = -1 }}{{ end -}}
+{{- return mod (add $base $shift 12) 12 -}}

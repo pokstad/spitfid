@@ -1,0 +1,26 @@
+{{- /* The scale across the whole harmonica, in each position listed in the
+       page's front matter, then the riffs and songs that use it. */ -}}
+{{- $page := .Page -}}
+{{ partial "scale-picker.html" . }}
+<p>Each row is one octave, from the lowest at the top to the highest at the bottom, and each picks up where the last left off. Blue notes are home. An × is a note in the scale that you can't get by playing or bending normally.</p>
+<p>The chart shows where the notes are on the harmonica. Blow notes sit above the hole numbers and draw notes below, with bends further out.</p>
+{{- range $position, $notes := .Page.Params.positions }}
+{{- $position = int $position }}
+<h2 id="position-{{ $position }}">{{ humanize $position }} position</h2>
+<p class="scale-list-key">Key of {{ partial "position-key.html" $position }}</p>
+{{ partial "scale.html" (dict "page" $page "notes" $notes "position" $position "whole" true) }}
+{{- end }}
+{{- $tunes := union (site.GetPage "/riffs").RegularPages (site.GetPage "/songs").RegularPages }}
+{{- with where $tunes "Params.scales" "intersect" (slice $page.Title) }}
+<h2 id="practice">Practice</h2>
+<p>Riffs and songs that use this scale.</p>
+<div class="not-prose">
+  {{- range sort (sort . "Title") "Params.position" }}
+  <div class="catalog-item practice-item">
+    <h3><a class="catalog-title" href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+    <p class="tune-info">{{ .Section | strings.TrimSuffix "s" | strings.FirstUpper }} · {{ partial "tune-info.html" . }}</p>
+    <div class="practice-body">{{ .Content }}</div>
+  </div>
+  {{- end }}
+</div>
+{{- end }}

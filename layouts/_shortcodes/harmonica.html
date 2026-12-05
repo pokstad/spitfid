@@ -1,0 +1,13 @@
+{{- /* Front view of a 10-hole diatonic harmonica. Colors come from custom.css. */ -}}
+<svg class="harmonica" viewBox="0 0 1000 276" role="img" aria-label="A 10-hole harmonica with its holes numbered 1 to 10">
+<path class="cover" d="M44 112L58 38Q62 18 84 18H916Q938 18 942 38L956 112Z"/>
+<path class="cover" d="M44 188L58 242Q62 260 84 260H916Q938 260 942 242L956 188Z"/>
+<path class="groove" d="M84 218H916M90 234H910"/>
+<text class="maker" x="500" y="66">{{ site.Title | upper }}</text>
+<rect class="comb" x="14" y="108" width="972" height="84" rx="14"/>
+<circle class="screw" cx="56" cy="150" r="10"/><circle class="screw" cx="944" cy="150" r="10"/>
+{{- range seq 10 }}
+{{- $x := add 131 (mul 82 (sub . 1)) }}
+<text class="number" x="{{ $x }}" y="100">{{ . }}</text><rect class="hole" x="{{ sub $x 29 }}" y="122" width="58" height="56" rx="3"/>
+{{- end }}
+</svg>

@@ -1,0 +1,7 @@
+{{- /* Harp key menu. Updates note names and keys on the page, and is remembered
+       between pages. Hidden without JavaScript, which leaves everything in C. */ -}}
+{{- $js := resources.Get "js/scale-picker.js" | minify | fingerprint -}}
+<form class="picker scale-picker not-prose" autocomplete="off" hidden>
+  <label>Your harp <select name="harp"></select></label>
+</form>
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>

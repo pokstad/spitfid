@@ -1,0 +1,8 @@
+{{- if .IsPage -}}
+{{- if in (slice "riffs" "songs") .Section -}}
+<p class="tune-info">{{ partial "tune-info.html" . }}</p>
+{{ partial "youtube.html" . }}
+{{- else if eq .Section "guitar" -}}
+<p class="progression-info">{{ partial "progression-info.html" . }}</p>
+{{- end -}}
+{{- end -}}

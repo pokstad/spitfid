@@ -1,0 +1,23 @@
+# Guitar chord shapes for song pages, in standard tuning. "frets" lists the
+# strings from low E to high E: x is muted, 0 is open, a number is the fret.
+# "barre" is a fret played with one finger across the strings.
+- { name: A, frets: x02220 }
+- { name: A7, frets: x02020 }
+- { name: A7sus4, frets: x02030 }
+- { name: Am, frets: x02210 }
+- { name: Am7, frets: x02010 }
+- { name: B7, frets: x21202 }
+- { name: Bm, frets: x24432, barre: 2 }
+- { name: C, frets: x32010 }
+- { name: C7, frets: x32310 }
+- { name: Cadd9, frets: x32033 }
+- { name: D, frets: xx0232 }
+- { name: D7, frets: xx0212 }
+- { name: Dm, frets: xx0231 }
+- { name: E, frets: "022100" }
+- { name: E7, frets: "020100" }
+- { name: Em, frets: "022000" }
+- { name: Em7, frets: "022030" }
+- { name: F, frets: "133211", barre: 1 }
+- { name: G, frets: "320003" }
+- { name: G7, frets: "320001" }
