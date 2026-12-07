@@ -1,0 +1,9 @@
+X:1
+T:Adam Gussow lick
+C:C harp, 2nd position
+M:4/4
+L:1/8
+Q:1/4=90
+K:G
+%%MIDI program 22
+"^-4"d "^5"e "^6"g "^-6"a "^6o"_b "^6"g "^-6"a "^6"g8 |]

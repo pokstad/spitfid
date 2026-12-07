@@ -1,0 +1,9 @@
+X:1
+T:Off the Wall
+C:C harp, 2nd position
+M:4/4
+L:1/8
+Q:1/4=90
+K:G
+%%MIDI program 22
+"^-2"G "^-3"B "^-4"d "^-5"=f "^5"e "^-4"d3 |]

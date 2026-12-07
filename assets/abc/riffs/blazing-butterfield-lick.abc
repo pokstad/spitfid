@@ -1,0 +1,9 @@
+X:1
+T:Blazing Butterfield lick
+C:C harp, 2nd position
+M:4/4
+L:1/8
+Q:1/4=90
+K:G
+%%MIDI program 22
+"^-2"G "^-(3'4')"[_B_d] "^4"c "^-4'"d "^4"c "^-(3'4')"[Bd] "^-2"G "^-2"G8 |]

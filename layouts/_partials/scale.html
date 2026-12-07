@@ -29,24 +29,12 @@ With "whole", it also shows the other octaves and a chart of the harmonica.
 {{- if or (ne $step 12) (ne (len $slots) (len $notes)) -}}
   {{- errorf "%s: scale notes must run up exactly one octave" .page.File.Path -}}
 {{- end -}}
-{{- /* Every pitch you can get by playing or bending, and its tab. A hole bends
-       down from its higher reed to just above its lower one. */ -}}
+{{- /* Every pitch you can get by playing or bending, and its tab, and where each
+       sits in the harmonica chart. */ -}}
+{{- $cells := partial "harp-cells.html" . -}}
 {{- $playable := dict -}}
-{{- /* Where each of those notes sits in the harmonica chart. Row 4 is the hole numbers. */ -}}
-{{- $cells := slice -}}
-{{- range $i, $b := $blow -}}
-  {{- $d := index $draw $i -}}
-  {{- $hole := add $i 1 -}}
-  {{- $playable = merge $playable (dict (string $b) (string $hole) (string $d) (printf "-%d" $hole)) -}}
-  {{- $cells = $cells | append (dict "hole" $hole "row" 3 "pitch" $b) (dict "hole" $hole "row" 5 "pitch" $d) -}}
-  {{- $high := math.Max $b $d | int -}}
-  {{- $bends := sub $high (math.Min $b $d | int) 1 -}}
-  {{- if gt $bends 0 -}}
-    {{- range seq $bends -}}
-      {{- $playable = merge $playable (dict (string (sub $high .)) (printf "%s%d%s" (cond (gt $d $b) "-" "") $hole (strings.Repeat . "'"))) -}}
-      {{- $cells = $cells | append (dict "hole" $hole "row" (cond (gt $d $b) (add 5 .) (sub 3 .)) "pitch" (sub $high .)) -}}
-    {{- end -}}
-  {{- end -}}
+{{- range $cells -}}
+  {{- $playable = merge $playable (dict (string .pitch) .tab) -}}
 {{- end -}}
 {{- /* Draw 2 and blow 3 are the same note. Outside 1st position, draw 2 is the usual choice. */ -}}
 {{- if ne $position 1 }}{{ $playable = merge $playable (dict "7" "-2") }}{{ end -}}

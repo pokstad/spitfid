@@ -1,3 +1,6 @@
 {{- if and .IsPage (eq .Section "guitar") -}}
 {{ partial "progression-table.html" . }}
 {{- end -}}
+{{- if and .IsPage (in (slice "riffs" "songs") .Section) -}}
+{{ partial "tune-player.html" . }}
+{{- end -}}

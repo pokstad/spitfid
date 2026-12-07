@@ -1,0 +1,21 @@
+{{- /* Sheet music and playback for a riff or song, from assets/abc/<section>/<file name>.abc.
+       The ABC file is kept by hand, separately from the page's tab. Pages without one show nothing. */ -}}
+{{- with .File -}}
+{{- with resources.Get (printf "abc/%s/%s.abc" $.Section .ContentBaseName) -}}
+{{- $abcjs := resources.Get "js/vendor/abcjs-basic-min.js" | fingerprint -}}
+{{- $js := resources.Get "js/tune-player.js" | minify | fingerprint -}}
+<section class="tune-player not-prose" data-abc="{{ .Content }}">
+  <div class="tune-player-controls">
+    <button type="button" class="tune-play" disabled>▶ Play</button>
+    <label><input type="checkbox" class="tune-loop"> Loop</label>
+    <label>Speed <select class="tune-speed">
+      <option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option>
+    </select></label>
+  </div>
+  {{ partial "tune-harp.html" (dict "page" $ "abc" .Content) }}
+  <div class="tune-sheet"></div>
+</section>
+<script src="{{ $abcjs.RelPermalink }}" integrity="{{ $abcjs.Data.Integrity }}" defer></script>
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+{{- end -}}
+{{- end -}}

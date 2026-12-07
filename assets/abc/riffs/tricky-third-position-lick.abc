@@ -1,0 +1,9 @@
+X:1
+T:Tricky 3rd position lick
+C:C harp, 3rd position
+M:4/4
+L:1/8
+Q:1/4=80
+K:D dor
+%%MIDI program 22
+"^-1"D "^-2''"F "^-1"D "^-4"d "^4"c "^-3'''"_A "^-2"G "^-2''"F | "^-2"G "^-2''"F "^-1"D "^-4"d4 |]

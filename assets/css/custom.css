@@ -373,8 +373,31 @@ body,
 }
 
 /* Riff and song lists */
-.song-video {
+.song-videos {
   margin: 1.25rem 0 2rem;
+}
+.song-video {
+  margin: 0;
+}
+.song-video figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.9375rem;
+  font-style: italic;
+}
+/* Several videos sit side by side at the same height: each one's share of the
+   width is its aspect ratio. On narrow screens they stack. */
+.song-videos.is-several {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.song-videos.is-several .song-video { flex: 1.7778 1 0; min-width: 0; }
+.song-videos.is-several .song-video.is-short { flex-grow: 0.5625; }
+.song-videos.is-several .song-video.is-short iframe { max-width: none; }
+@media (max-width: 40rem) {
+  .song-videos.is-several { flex-direction: column; gap: 1.5rem; }
+  .song-videos.is-several .song-video { width: 100%; }
+  .song-videos.is-several .song-video.is-short iframe { max-width: 22rem; }
 }
 .song-video iframe {
   display: block;
@@ -384,9 +407,41 @@ body,
   border-radius: 6px;
   background: #1a0e08;
 }
+.song-video.is-short iframe { aspect-ratio: 9/16; max-width: 22rem; }
 .dark .song-video iframe {
   border-color: var(--hx-color-gray-700);
 }
+/* Sheet music and playback from a riff or song's .abc file. */
+.tune-player { margin: 2rem 0; }
+.tune-player-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-bottom: .5rem; }
+.tune-player-controls label { display: inline-flex; align-items: center; gap: .4rem; }
+.tune-player select { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 4px; padding: .1rem .3rem; }
+.tune-play { font-family: "Alfa Slab One", serif; letter-spacing: .04em; background: var(--accent); color: var(--paper); border: 3px solid var(--ink); border-radius: 6px; padding: .35rem 1rem; cursor: pointer; }
+.tune-play:disabled { opacity: .5; cursor: default; }
+.tune-play:hover:not(:disabled) { filter: brightness(1.1); }
+.tune-loop { accent-color: var(--accent); }
+.tune-sheet svg { color: var(--ink); }
+.tune-sheet svg path, .tune-sheet svg text { fill: currentColor; }
+.tune-sheet .abcjs-annotation { font-family: "Alfa Slab One", serif; font-weight: 400; }
+.tune-sheet .is-playing, .tune-sheet .is-playing path { fill: var(--accent); }
+.tune-harp { max-width: 32rem; margin: 1.25rem 0 .5rem; }
+.tune-harp .is-playing { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+/* Each note starts with a pulse, so repeated notes on one hole read as separate notes. */
+@media (prefers-reduced-motion: no-preference) {
+  .tune-harp .is-playing { animation: tune-attack .3s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tune-harp .is-playing { animation: tune-attack-still .3s ease-out; }
+}
+@keyframes tune-attack {
+  from { transform: scale(1.3); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 45%, transparent); }
+  to { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes tune-attack-still {
+  from { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 45%, transparent); }
+  to { box-shadow: 0 0 0 0 transparent; }
+}
+
 .tune-info {
   font-size: 1.0625rem;
   font-style: italic;

@@ -1,0 +1,9 @@
+X:1
+T:Snakey 1st position lick
+C:C harp, 1st position
+M:4/4
+L:1/8
+Q:1/4=80
+K:C
+%%MIDI program 22
+"^(14)"[Cc] "^-3'"_B "^-2"G "^-2''"F "^2"E "^1"C3 |]

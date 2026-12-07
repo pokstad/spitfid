@@ -1,0 +1,27 @@
+{{- /*
+Every note a 10-hole C harmonica plays, blow, draw and bent, as a list of
+  hole    1 to 10
+  pitch   half steps above the harmonica's lowest C
+  tab     such as "4", "-3''"
+  row     its row in a harmonica chart: 3 blow, 4 hole numbers, 5 draw,
+          blow bends above and draw bends below
+for drawing charts. A hole bends down from its higher reed to just above its lower one.
+
+  {{ $cells := partial "harp-cells.html" . }}
+*/ -}}
+{{- $blow := slice 0 4 7 12 16 19 24 28 31 36 -}}
+{{- $draw := slice 2 7 11 14 17 21 23 26 29 33 -}}
+{{- $cells := slice -}}
+{{- range $i, $b := $blow -}}
+  {{- $d := index $draw $i -}}
+  {{- $hole := add $i 1 -}}
+  {{- $cells = $cells | append (dict "hole" $hole "row" 3 "pitch" $b "tab" (string $hole)) (dict "hole" $hole "row" 5 "pitch" $d "tab" (printf "-%d" $hole)) -}}
+  {{- $high := math.Max $b $d | int -}}
+  {{- $bends := sub $high (math.Min $b $d | int) 1 -}}
+  {{- if gt $bends 0 -}}
+    {{- range seq $bends -}}
+      {{- $cells = $cells | append (dict "hole" $hole "row" (cond (gt $d $b) (add 5 .) (sub 3 .)) "pitch" (sub $high .) "tab" (printf "%s%d%s" (cond (gt $d $b) "-" "") $hole (strings.Repeat . "'"))) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $cells -}}

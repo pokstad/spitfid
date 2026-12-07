@@ -1,0 +1,9 @@
+X:1
+T:Slow blues opener
+C:C harp, 2nd position
+M:4/4
+L:1/8
+Q:1/4=60
+K:G
+%%MIDI program 22
+"^-2"G2 "^-3"B2 "^-4"d2 "^6"g2 | "^-5"=f8 |]
