@@ -123,6 +123,38 @@ Use the `harptab` shortcode. The notation is documented in `layouts/_shortcodes/
 {{< /harptab >}}
 ```
 
+## Harp listener
+
+The page at `content/tools/listen.md` uses the `harp-listener` shortcode, which listens through the microphone, shows the hole being played, and writes the holes played as tab under the chart as you go. Its script is a few modules in `assets/js/listener`, which Hugo bundles into one file:
+
+- `pitch.js` finds the pitch of a sound and names notes.
+- `tracker.js` turns pitches into notes, for the chart and the tab.
+- `take.js` tidies notes into tab, a line for each phrase. Its `analyze` works out the notes in a whole recording, which the tests and `hear.mjs` use.
+- `export.js` saves the notes as MIDI and JSON. (Its `toWav` is used by the tests.)
+- `main.js` runs the page.
+
+Downloaded MIDI files are marked 120 bpm with 500 ticks a beat, so a tick is a millisecond. Each note carries its pitch bends (with the bend range set to two half steps) and its hole as a lyric. The JSON format (`"format": "harp-take/1"`) is described above `toJson` in `export.js`.
+
+The settings that decide what counts as a note, such as how quiet is silent or how long a note must last, are at the top of `pitch.js`, `tracker.js` and `take.js`, each with a comment saying what it does. It remembers the harp in the same place as the scale pages' menu (`localStorage` key `harp`).
+
+- `harp.js` is the harmonica's layout, and which hole each pitch is shown as.
+- `scales.js` works out which scale is being played. Give a `ScaleFinder` each finished note and it ranks 120 scales (ten kinds in every key) by how likely each is, with the chosen harp's usual positions settling scales that share notes.
+- `clock.js` waits for the browser's audio clock to run steadily after the microphone opens. Until it does, sound can arrive a little too fast or slow, which reads every note sharp or flat, so no holes light and nothing is written to the tab.
+
+The tests need Node 22 or later and nothing else:
+
+```
+node --test
+```
+
+`tests/listener/hearing.test.mjs` plays made-up harmonica notes to the listener, the way the page reads the microphone, and checks it lights the right hole: every hole in low, middle and high keys, bends, vibrato, fast tonguing, and every riff and song in `assets/abc`. Real takes can be added to `tests/listener/recordings` with the tab that was played (its README says how), and
+
+```
+node tests/listener/hear.mjs take.wav C
+```
+
+shows what the listener hears in any recording, note by note.
+
 ## Deployment
 
 Pushing to `main` builds and deploys the site to GitHub Pages. In the repository settings, set the Pages source to "GitHub Actions".

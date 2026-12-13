@@ -1,0 +1,71 @@
+{{- /*
+Listens through the microphone and lights the hole being played on a chart of the
+whole harmonica, with a meter for how far the note is from its pitch, such as
+partway through a bend. Under the chart, it writes the holes played as tab, and names the scale they
+seem to be in.
+The script, in assets/js/listener, does the listening and names the notes for the
+chosen harp. Its harp.js is the listener's record of which pitch each hole gives:
+this chart only places a cell for each tab. Overblows and overdraws get their own rows, as in tune-harp.html.
+
+  {{< harp-listener >}}
+*/ -}}
+{{- $names := slice "C" "D♭" "D" "E♭" "E" "F" "F♯" "G" "A♭" "A" "B♭" "B" -}}
+{{- $cells := partial "harp-cells.html" . -}}
+{{- /* An overblow is a half step above a hole's draw note, and an overdraw a half step above its blow note. */ -}}
+{{- range seq 10 -}}
+  {{- $hole := . -}}
+  {{- $from := index (where $cells "tab" (cond (le $hole 6) (printf "-%d" $hole) (string $hole))) 0 -}}
+  {{- $cells = $cells | append (dict "hole" $hole "row" (cond (le $hole 6) 1 9) "pitch" (add $from.pitch 1) "tab" (printf "%s%do" (cond (le $hole 6) "" "-") $hole)) -}}
+{{- end -}}
+{{- /* The script is several modules under assets/js/listener, bundled into one file. */ -}}
+{{- $js := resources.Get "js/listener/main.js" | js.Build (dict "minify" true "target" "es2022") | fingerprint -}}
+<section class="listener not-prose" hidden>
+  <form class="picker listener-controls" autocomplete="off">
+    <label>Your harp <select name="harp">
+      {{- range $names }}<option>{{ . }}</option>{{ end -}}
+    </select></label>
+    <button type="button" class="tune-play listener-start">● Listen</button>
+  </form>
+  <p class="listener-status" role="status"></p>
+  <div class="listener-readout">
+    <b class="listener-tab">–</b>
+    <span class="listener-note">&nbsp;</span>
+    <div class="listener-meter" role="img" aria-label="How far the note is from its pitch">
+      <span class="listener-needle"></span>
+    </div>
+    <span class="listener-cents">&nbsp;</span>
+    <div class="listener-level" aria-hidden="true"><span></span></div>
+  </div>
+  <div class="scale-harp tune-harp listener-harp" role="img" aria-label="Every note on the harmonica, with the one being played lit up">
+    {{- range $row, $label := dict "1" "over" "2" "bend" "3" "blow" "5" "draw" "6" "bend" "9" "over" }}
+    <span class="harp-label" style="grid-area: {{ int $row }} / 1">{{ $label }}</span>
+    {{- end }}
+    {{- range seq 10 }}
+    <span class="harp-hole" style="grid-area: 4 / {{ add . 1 }}">{{ . }}</span>
+    {{- end }}
+    {{- /* --flat is the way a note's pitch bar moves as it goes flat: the way the hole's
+           bends run on the chart, down on holes 1 to 6 and up on 7 to 10. */}}
+    {{- range $cells }}
+    <b class="{{ cond (lt .row 4) "is-blow" "is-draw" }}" data-tab="{{ .tab }}" style="{{ printf "grid-area: %d / %d; --flat: %d" .row (add .hole 1) (cond (le .hole 6) 1 -1) | safeCSS }}">{{ index $names (mod .pitch 12) }}</b>
+    {{- end }}
+  </div>
+  <div class="listener-take">
+    <div class="listener-take-head">
+      <span class="listener-take-info"></span>
+      <button type="button" class="listener-clear">Clear</button>
+    </div>
+    <p class="listener-scale" hidden></p>
+    <div class="harptab listener-take-tab"></div>
+    <p class="listener-downloads">Download
+      <button type="button" data-download="midi">MIDI</button> ·
+      <button type="button" data-download="json">notes as JSON</button>
+    </p>
+  </div>
+  <details class="listener-details">
+    <summary>Details</summary>
+    <p>What your browser is doing with the sound. If the wrong holes light, these help find out why.</p>
+    <dl><dt>Microphone</dt><dd>not on</dd></dl>
+  </details>
+</section>
+<noscript><p>The listener needs JavaScript.</p></noscript>
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
