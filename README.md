@@ -180,3 +180,9 @@ shows what the listener hears in any recording, note by note.
 ## Deployment
 
 Pushing to `main` builds and deploys the site to GitHub Pages. In the repository settings, set the Pages source to "GitHub Actions".
+
+The footer links the commit each published version was built from. The workflow passes it to Hugo as `HUGO_PARAMS_COMMIT`, and a local build without it leaves that line out. To preview it locally:
+
+```
+HUGO_PARAMS_COMMIT=$(git rev-parse HEAD) ./run.sh
+```

@@ -10,6 +10,10 @@ params:
     displayLogo: false
   footer:
     displayCopyright: false
+    displayPoweredBy: false
+  # The footer (layouts/_partials/custom/footer.html) links the published commit here.
+  # The deploy workflow sets `commit` through the HUGO_PARAMS_COMMIT environment variable.
+  repo: https://github.com/pokstad/spitfid
   # Feedback on riff, song, scale and skill pages, kept as GitHub Discussions by giscus.
   # Turned on for those pages by the cascade below. The IDs come from https://giscus.app;
   # with either one blank, no comment box is shown.

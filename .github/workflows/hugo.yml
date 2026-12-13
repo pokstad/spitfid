@@ -64,6 +64,8 @@ jobs:
         env:
           HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
           HUGO_ENVIRONMENT: production
+          # The footer links the commit the site was built from.
+          HUGO_PARAMS_COMMIT: ${{ github.sha }}
           TZ: America/Los_Angeles
         # Always build with https: Pages may report an http:// base URL, and absolute
         # http:// stylesheet links get blocked as mixed content on the https site.

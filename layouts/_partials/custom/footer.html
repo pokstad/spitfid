@@ -1,0 +1,9 @@
+{{- /* Replaces Hextra's "Powered by Hextra" footer: the copyright, and the commit the
+       site was built from, linked on GitHub. The commit comes from site.Params.commit,
+       which the deploy workflow sets; a build without one leaves that line out. */ -}}
+<div class="site-footer">
+  <p>Copyright 2026 <a href="https://pokstad.github.io">Paul Okstad</a></p>
+  {{- with site.Params.commit }}
+  <p>Published from commit <a href="{{ site.Params.repo }}/commit/{{ . }}"><code>{{ substr . 0 7 }}</code></a></p>
+  {{- end }}
+</div>
