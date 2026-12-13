@@ -4,3 +4,6 @@
 {{- if and .IsPage (in (slice "riffs" "songs") .Section) -}}
 {{ partial "tune-player.html" . }}
 {{- end -}}
+{{- if and .IsPage (eq .Section "skills") -}}
+{{ partial "skill-info.html" (dict "page" . "part" "links") }}
+{{- end -}}

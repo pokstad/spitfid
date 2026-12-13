@@ -16,11 +16,11 @@ layout: hextra-home
 -2 -3 -4 5 -5 5 -4 -3
 {{< /harptab >}}
 
-<p>Solid notes are blow, outlined notes are draw. New to this? <a href="lessons/reading-tab/">Learn to read tab</a></p>
+<p>Solid notes are blow, outlined notes are draw. New to this? <a href="skills/read-tab/">Learn to read tab</a></p>
 </section>
 
 <nav class="poster-bill" aria-label="Sections">
-<a href="lessons/"><b>Lessons</b> <span>The basics, one at a time</span></a>
+<a href="skills/"><b>Skills</b> <span>A map of what to learn next</span></a>
 <a href="scales/"><b>Scales</b> <span>Patterns you can see and play</span></a>
 <a href="riffs/"><b>Riffs</b> <span>Short phrases to loop and practice</span></a>
 <a href="songs/"><b>Songs</b> <span>Tabs lined up with lyrics</span></a>

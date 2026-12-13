@@ -1,0 +1,111 @@
+{{- /*
+A subway map of harmonica skills, from the pages in content/skills. Each track is a
+line, and each skill page a station on it, placed in the column its front matter
+gives. A dashed transfer joins a skill to a prerequisite on another line, and
+stations with transfers are drawn as interchanges. Under the map, each line's
+stations are listed. The build fails if a prerequisite is unknown or not to the left
+of the skill, or a practice page doesn't exist.
+
+  {{< skill-map >}}
+*/ -}}
+{{- $data := partial "skills.html" . -}}
+{{- $left := 64 }}{{ $colWidth := 108 }}{{ $top := 64 }}{{ $rowHeight := 96 -}}
+{{- $wrap := 13 -}}
+
+{{- /* Where each line runs, and where each station sits. */ -}}
+{{- $tracks := dict }}{{ $cols := 0 -}}
+{{- range $i, $t := $data.tracks -}}
+  {{- $tracks = merge $tracks (dict $t.id (merge $t (dict "y" (add $top (mul $i $rowHeight))))) -}}
+{{- end -}}
+{{- $at := dict -}}
+{{- range $data.skills -}}
+  {{- $t := index $tracks .track -}}
+  {{- if not $t }}{{ errorf "skill-map: %q is on unknown track %q" .id .track }}{{ end -}}
+  {{- $at = merge $at (dict .id (merge . (dict "x" (add $left (mul .col $colWidth)) "y" $t.y "color" $t.color))) -}}
+  {{- $cols = math.Max $cols .col -}}
+{{- end -}}
+
+{{- /* Check prerequisites and pages, and find the interchanges. */ -}}
+{{- $transfer := dict -}}
+{{- range $data.skills -}}
+  {{- $s := . -}}
+  {{- range .requires -}}
+    {{- $r := index $at . -}}
+    {{- if not $r }}{{ errorf "skill-map: %q requires unknown skill %q" $s.id . }}{{ end -}}
+    {{- if ge $r.col $s.col }}{{ errorf "skill-map: %q requires %q, which isn't to its left" $s.id . }}{{ end -}}
+    {{- if ne $r.track $s.track }}{{ $transfer = merge $transfer (dict $s.id true $r.id true) }}{{ end -}}
+  {{- end -}}
+  {{- range .practice -}}
+    {{- if not (site.GetPage .) }}{{ errorf "skill-map: %q links to missing page %q" $s.id . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $width := add (mul $left 2) (mul $cols $colWidth) -}}
+{{- $height := add $top (mul (sub (len $data.tracks) 1) $rowHeight) 56 -}}
+<figure class="skillmap">
+<div class="skillmap-scroll">
+<svg viewBox="0 0 {{ $width }} {{ $height }}" role="group" aria-labelledby="skillmap-caption">
+
+<g class="skillmap-transfers">
+{{- range $data.skills }}{{ $s := index $at .id }}
+  {{- range .requires }}{{ $r := index $at . }}
+    {{- if ne $r.track $s.track }}
+      {{- $mid := div (add $r.x $s.x) 2 }}
+  <path d="M{{ $r.x }} {{ $r.y }}C{{ $mid }} {{ $r.y }} {{ $mid }} {{ $s.y }} {{ $s.x }} {{ $s.y }}"/>
+    {{- end }}
+  {{- end }}
+{{- end }}
+</g>
+
+<g class="skillmap-lines">
+{{- range $data.tracks }}{{ $t := index $tracks .id }}
+  {{- $stops := sort (where $data.skills "track" .id) "col" }}
+  {{- with $stops }}
+    {{- $first := index $at (index . 0).id }}{{ $last := index $at (index . (sub (len .) 1)).id }}
+  <a href="#line-{{ $t.id }}"><text class="skillmap-line-name" x="{{ sub $first.x 12 }}" y="{{ sub $t.y 20 }}" fill="{{ $t.color }}">{{ $t.name }}</text></a>
+  <line x1="{{ $first.x }}" y1="{{ $t.y }}" x2="{{ $last.x }}" y2="{{ $t.y }}" stroke="{{ $t.color }}"/>
+  {{- end }}
+{{- end }}
+</g>
+
+<g class="skillmap-stations">
+{{- range $data.skills }}{{ $s := index $at .id }}
+  {{- /* A long name goes on two lines, split at the space nearest its middle. */}}
+  {{- $lines := slice .name }}
+  {{- if gt (len .name) $wrap }}
+    {{- $words := split .name " " }}{{ $best := len .name }}
+    {{- range $i := seq (sub (len $words) 1) }}
+      {{- $one := delimit (first $i $words) " " }}{{ $two := delimit (after $i $words) " " }}
+      {{- $longer := math.Max (len $one) (len $two) }}
+      {{- if lt $longer $best }}{{ $best = $longer }}{{ $lines = slice $one $two }}{{ end }}
+    {{- end }}
+  {{- end }}
+  <a href="{{ .url }}">
+    <title>{{ .name }}</title>
+    {{- if index $transfer .id }}
+    <circle class="interchange" cx="{{ $s.x }}" cy="{{ $s.y }}" r="11"/>
+    {{- else }}
+    <circle cx="{{ $s.x }}" cy="{{ $s.y }}" r="8" stroke="{{ $s.color }}"/>
+    {{- end }}
+    <text x="{{ $s.x }}" y="{{ add $s.y 30 }}">
+      {{- range $i, $l := $lines }}<tspan x="{{ $s.x }}" dy="{{ cond (eq $i 0) 0 14 }}">{{ $l }}</tspan>{{ end -}}
+    </text>
+  </a>
+{{- end }}
+</g>
+</svg>
+</div>
+<figcaption id="skillmap-caption">Each line is a track of skills, learned left to right. Dashed transfers show where a skill needs one from another line. Pick a station to go to its page.</figcaption>
+</figure>
+
+{{- range $data.tracks }}
+<section class="skillmap-track" id="line-{{ .id }}" style="--line: {{ .color }}">
+<h2>{{ .name }}</h2>
+<p>{{ .about }}</p>
+<ol class="skillmap-stops">
+{{- range sort (where $data.skills "track" .id) "col" }}
+  <li><a href="{{ .url }}"><b>{{ .name }}</b></a><p>{{ .about }}</p></li>
+{{- end }}
+</ol>
+</section>
+{{- end }}

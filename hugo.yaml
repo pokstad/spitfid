@@ -35,7 +35,7 @@ markup:
 cascade:
   - type: docs
     target:
-      path: '{/lessons,/lessons/**,/scales,/scales/**,/riffs,/riffs/**,/songs,/songs/**,/guitar,/guitar/**,/tools,/tools/**}'
+      path: '{/skills,/skills/**,/scales,/scales/**,/riffs,/riffs/**,/songs,/songs/**,/guitar,/guitar/**,/tools,/tools/**}'
   # Feedback comments on each riff, song and scale page (not the section lists).
   - comments: true
     target:
@@ -43,7 +43,7 @@ cascade:
 
 menus:
   main:
-    - { name: Lessons, pageRef: /lessons, weight: 10 }
+    - { name: Skills, pageRef: /skills, weight: 12 }
     - { name: Scales, pageRef: /scales, weight: 15 }
     - { name: Riffs, pageRef: /riffs, weight: 20 }
     - { name: Songs, pageRef: /songs, weight: 30 }

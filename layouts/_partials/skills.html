@@ -1,0 +1,12 @@
+{{- /* The skill map's data, from content/skills: the lines from the section's
+       front matter, and each skill page as a station. A skill's id is its file name.
+       Returns dict "tracks" (list) and "skills" (list of dicts). */ -}}
+{{- $section := site.GetPage "/skills" -}}
+{{- $skills := slice -}}
+{{- range $section.RegularPages -}}
+  {{- $skills = $skills | append (dict
+    "id" .File.ContentBaseName "name" .Title "about" .Description "url" .RelPermalink
+    "track" .Params.track "col" .Params.col
+    "requires" (.Params.requires | default slice) "practice" (.Params.practice | default slice)) -}}
+{{- end -}}
+{{- return dict "tracks" $section.Params.tracks "skills" $skills -}}

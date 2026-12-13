@@ -95,6 +95,26 @@ The chords and harmonica for each key are worked out from the Roman numerals and
 
 To list a recording to play along with, add a song page (below) with `progression` set to the progression's title.
 
+## The skill map
+
+`content/skills` holds one page per skill, and its `_index.md` draws them all as a subway map. The map's lines are listed, top to bottom, under `tracks` in `_index.md`'s front matter. Each skill page is a station, and its front matter places it on the map:
+
+```yaml
+---
+title: "A first blues lick"
+description: "Play a short blues lick around holes 3 to 5, with a bent 4 draw."
+track: blues                          # the line it's on
+col: 4                                # its column, left to right
+requires: [cross-harp, bend-4]        # skills to learn first, by file name
+practice: [riffs/easy-blues-lick]     # pages to practice it on
+weight: 305                           # sidebar order: line × 100 + col + 1 (Basics 0, Tone 1, Bending 2…)
+youtube:                              # up to five how-to videos, best first
+  - { id: 4cOAR5VX5tI, caption: "7 Easy Blues Harmonica Licks — Tomlin Leckie" }
+---
+```
+
+Every skill in `requires` must sit in an earlier column, and one on another line is drawn as a dashed transfer. Each skill page shows its line, what it comes after, what it leads to and where to practice it. The lesson itself goes in the page's body: until there is one, the page says so. Videos are chosen by relevance first, then ranked by views and likes; `node --test` checks there are no more than five. `node --test` and the build both fail if a prerequisite or practice page is missing or out of place.
+
 ## Adding sheet music and playback
 
 A riff or song can have an [ABC notation](https://abcnotation.com/wiki/abc:standard:v2.1) file at `assets/abc/<section>/<page file name>.abc`, such as `assets/abc/riffs/blues-walk-down.abc`. Its page then shows the sheet music under the tab, with a Play button, a loop switch and a speed control. Playback uses [abcjs](https://abcjs.net) (in `assets/js/vendor`) with its harmonica sound, which is downloaded from the abcjs sound library when someone presses Play.

@@ -758,3 +758,41 @@ body,
 .page-feedback { margin-top: 3rem; }
 .page-feedback h2 { font-size: 1.5rem; font-weight: 700; }
 .page-feedback p { margin: 0.5rem 0 1rem; }
+
+/* Skill map: a subway map of skills (layouts/_shortcodes/skill-map.html) */
+.skillmap { margin: 1.5rem 0; }
+.skillmap-scroll { overflow-x: auto; max-width: 100%; }
+/* Hextra keeps an empty table-of-contents column on wide screens: the map spreads into it. */
+@media (min-width: 80rem) { .skillmap { margin-right: -14rem; } }
+.skillmap svg { display: block; width: 100%; min-width: 54rem; height: auto; font-family: var(--hx-font-sans); }
+.skillmap-transfers path { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 5 5; opacity: 0.45; }
+.skillmap-lines line { stroke-width: 8; stroke-linecap: round; }
+.skillmap-line-name { font-family: var(--display); font-size: 15px; }
+.skillmap-stations circle { fill: var(--paper); stroke-width: 4; }
+.skillmap-stations .interchange { stroke: var(--ink); stroke-width: 4; }
+.skillmap-stations text {
+  fill: currentColor; font-size: 13px; text-anchor: middle;
+  paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round;
+}
+.skillmap-stations a:hover text, .skillmap-stations a:focus text { fill: var(--accent); }
+.skillmap-stations a:hover circle, .skillmap-stations a:focus circle { r: 13px; }
+.skillmap figcaption { font-style: italic; margin-top: 0.5rem; }
+.skillmap-track h2 { display: flex; align-items: center; gap: 0.6rem; margin-top: 2.5rem; font-size: 1.5rem; font-weight: 700; }
+.skillmap-track h2::before { content: ""; width: 2rem; height: 0.5rem; border-radius: 1rem; background: var(--line); }
+.skillmap-stops { list-style: none; padding-left: 1.4rem; border-left: 0.5rem solid var(--line); margin-left: 0.75rem; }
+.skillmap-stops li { position: relative; margin: 1.2rem 0; scroll-margin-top: 5rem; }
+.skillmap-stops li::before {
+  content: ""; position: absolute; left: -2.35rem; top: 0.3rem; width: 1rem; height: 1rem;
+  border-radius: 50%; background: var(--paper); border: 0.25rem solid var(--line);
+}
+.skillmap-stops li:target b { color: var(--accent); }
+.skillmap-stops p { margin: 0.2rem 0 0; }
+.skillmap-needs span { opacity: 0.75; }
+.skillmap-stations a { color: inherit; }
+
+/* Skill pages: their line, and the stub note */
+.skill-line { display: flex; align-items: center; gap: 0.6rem; font-style: italic; }
+.skill-line::before { content: ""; width: 2rem; height: 0.5rem; border-radius: 1rem; background: var(--line); }
+.skill-lede { font-size: 1.25rem; margin-top: 0.5rem; }
+.skill-stub { font-style: italic; opacity: 0.75; }
+.skill-videos .song-videos.is-several { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1.25rem 1rem; }

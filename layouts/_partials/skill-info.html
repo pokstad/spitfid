@@ -1,0 +1,54 @@
+{{- /* On a skill page: "head" gives its line, its stop on that line and what it is;
+       "links" gives its videos (from youtube: in its front matter, as on riff
+       pages), what it comes after, what it leads to and where to practice it.
+       The data comes from the skill pages' front matter, by way of skills.html. */ -}}
+{{- $page := .page -}}
+{{- $data := partial "skills.html" $page -}}
+{{- $me := index (where $data.skills "id" $page.File.ContentBaseName) 0 -}}
+{{- $track := index (where $data.tracks "id" $me.track) 0 -}}
+{{- $lineName := dict -}}
+{{- range $data.tracks }}{{ $lineName = merge $lineName (dict .id .name) }}{{ end -}}
+{{- $byId := dict -}}
+{{- range $data.skills }}{{ $byId = merge $byId (dict .id .) }}{{ end -}}
+{{- $map := site.GetPage "/skills" -}}
+
+{{- if eq .part "head" -}}
+  {{- $stops := sort (where $data.skills "track" $me.track) "col" -}}
+  {{- $stop := 0 }}{{ range $i, $s := $stops }}{{ if eq $s.id $me.id }}{{ $stop = add $i 1 }}{{ end }}{{ end }}
+<p class="skill-line" style="--line: {{ $track.color }}"><span><a href="{{ $map.RelPermalink }}#line-{{ $track.id }}">{{ $track.name }}</a>, stop {{ $stop }} of {{ len $stops }}</span></p>
+<p class="skill-lede">{{ $page.Description }}</p>
+{{- else -}}
+  {{- if not $page.Content }}
+<p class="skill-stub">This lesson hasn't been written yet.</p>
+  {{- end }}
+  {{- with $page.Params.youtube }}
+<h2>Videos</h2>
+<div class="skill-videos">{{ partial "youtube.html" $page }}</div>
+  {{- end }}
+  {{- with $me.requires }}
+<h2>Before this</h2>
+<ul>
+    {{- range . }}{{ $r := index $byId . }}
+  <li><a href="{{ $r.url }}">{{ $r.name }}</a>{{ if ne $r.track $me.track }} ({{ index $lineName $r.track }}){{ end }}</li>
+    {{- end }}
+</ul>
+  {{- end }}
+  {{- $next := slice }}{{ range sort $data.skills "col" }}{{ if in .requires $me.id }}{{ $next = $next | append . }}{{ end }}{{ end }}
+  {{- with $next }}
+<h2>Leads to</h2>
+<ul>
+    {{- range . }}
+  <li><a href="{{ .url }}">{{ .name }}</a>{{ if ne .track $me.track }} ({{ index $lineName .track }}){{ end }}</li>
+    {{- end }}
+</ul>
+  {{- end }}
+  {{- with $me.practice }}
+<h2>Practice with</h2>
+<ul>
+    {{- range . }}{{ with site.GetPage . }}
+  <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+    {{- end }}{{ end }}
+</ul>
+  {{- end }}
+<p><a href="{{ $map.RelPermalink }}">See the whole skill map</a></p>
+{{- end -}}
