@@ -1,6 +1,6 @@
 baseURL: 'https://pokstad.com/harpo/'
 locale: 'en-us'
-title: 'Spit and Git'
+title: 'Spit Fid'
 enableRobotsTXT: true
 
 params:

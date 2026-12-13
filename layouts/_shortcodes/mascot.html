@@ -1,0 +1,58 @@
+{{- /* Home page mascot: a harmonica waving and singing.
+       Limbs use currentColor so they follow the theme; other colors come from custom.css. */ -}}
+<svg class="mascot" viewBox="0 0 600 580" role="img" aria-label="A cartoon harmonica waving, with music notes coming out of its mouth">
+<defs>
+  <g id="mascot-note">
+    <ellipse cx="0" cy="0" rx="13" ry="9" transform="rotate(-22)"/>
+    <path d="M11 -4V-52q22 10 16 34" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g id="mascot-notes">
+    <ellipse cx="0" cy="0" rx="13" ry="9" transform="rotate(-22)"/>
+    <ellipse cx="40" cy="-8" rx="13" ry="9" transform="rotate(-22 40 -8)"/>
+    <path d="M11 -4V-54M51 -12V-62" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+    <path d="M9 -56L53 -64V-52L9 -44Z"/>
+  </g>
+</defs>
+
+<g class="mascot-limbs">
+  <!-- legs and two waving arms -->
+  <path d="M240 392V532M360 392V532"/>
+  <path d="M112 318Q70 300 52 232"/>
+  <path d="M488 318Q530 300 548 232"/>
+</g>
+<g class="mascot-shoes">
+  <ellipse cx="226" cy="540" rx="30" ry="13"/><ellipse cx="374" cy="540" rx="30" ry="13"/>
+</g>
+<g class="mascot-hands">
+  <circle cx="52" cy="226" r="15"/>
+  <circle cx="548" cy="226" r="15"/>
+</g>
+
+<!-- Harmonica -->
+<g class="mascot-harp">
+  <path class="cover" d="M112 304L120 238Q124 216 146 216H454Q476 216 480 238L488 304Z"/>
+  <path class="cover" d="M112 340L120 376Q124 396 146 396H454Q476 396 480 376L488 340Z"/>
+  <path class="groove" d="M150 370H450M156 382H444"/>
+  <rect class="comb" x="100" y="298" width="400" height="48" rx="10"/>
+  {{- range seq 10 }}
+  <rect class="hole" x="{{ add 125 (mul 36 (sub . 1)) }}" y="309" width="26" height="26" rx="2"/>
+  {{- end }}
+  <g class="face">
+    <ellipse class="eye" cx="248" cy="252" rx="17" ry="20"/><ellipse class="eye" cx="352" cy="252" rx="17" ry="20"/>
+    <circle class="pupil" cx="254" cy="248" r="8"/><circle class="pupil" cx="358" cy="248" r="8"/>
+    <path class="brow" d="M228 224Q248 214 266 222M334 222Q352 214 372 224"/>
+    <ellipse class="cheek" cx="208" cy="276" rx="16" ry="9"/><ellipse class="cheek" cx="392" cy="276" rx="16" ry="9"/>
+    <path class="mouth" d="M280 270H320A20 20 0 0 1 280 270Z"/>
+    <path class="tongue" d="M289 287Q300 279 311 287Q300 291 289 287Z"/>
+  </g>
+</g>
+
+<!-- Notes rising from the mouth -->
+<g class="mascot-music">
+  <use href="#mascot-note" class="float" x="244" y="190"/>
+  <use href="#mascot-notes" class="float f2" x="150" y="128"/>
+  <use href="#mascot-note" class="float f3" x="262" y="74"/>
+  <use href="#mascot-note" class="float f2" x="356" y="186"/>
+  <use href="#mascot-notes" class="float" x="404" y="118"/>
+</g>
+</svg>

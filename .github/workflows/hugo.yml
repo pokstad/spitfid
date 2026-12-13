@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+  # Pull requests run the tests only; nothing is built or published.
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -11,16 +13,32 @@ permissions:
   pages: write
   id-token: write
 
+# One deploy at a time; a pull request's newer push replaces its older test run.
 concurrency:
-  group: "pages"
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('tests-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
     shell: bash
 
 jobs:
+  # The site is only built and published once every unit test passes.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Run unit tests
+        run: node --test
+
   build:
+    needs: test
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.170.1

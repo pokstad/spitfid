@@ -1,13 +1,13 @@
 ---
-title: Spit and Git
+title: Spit Fid
 layout: hextra-home
 ---
 
 <div class="poster">
-<h1>Spit and Git</h1>
+<h1>Spit Fid</h1>
 <p class="poster-lede">The spit fiddle and the git fiddle: lessons, riffs, and song tabs for the 10-hole harmonica, and the chords to play it with a guitar.</p>
 
-{{< duet >}}
+{{< mascot >}}
 
 <section class="poster-riff">
 <h2>Got a C harp? Play this.</h2>

@@ -1,4 +1,4 @@
-# Spit and Git
+# Spit Fid
 
 A site about the spit fiddle (harmonica) and the git fiddle (guitar): learning harmonica and playing it alongside a guitar, built with [Hugo](https://gohugo.io) and the [Hextra](https://github.com/imfing/hextra) theme.
 
@@ -146,6 +146,8 @@ The tests need Node 22 or later and nothing else:
 ```
 node --test
 ```
+
+GitHub Actions runs them on every pull request and every push to `main`. The site is only built and published to GitHub Pages once they all pass.
 
 `tests/listener/hearing.test.mjs` plays made-up harmonica notes to the listener, the way the page reads the microphone, and checks it lights the right hole: every hole in low, middle and high keys, bends, vibrato, fast tonguing, and every riff and song in `assets/abc`. Real takes can be added to `tests/listener/recordings` with the tab that was played (its README says how), and
 
