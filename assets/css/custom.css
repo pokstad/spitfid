@@ -753,3 +753,8 @@ body,
 .listener-details p { margin: .5rem 0; }
 .listener-details dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }
 .listener-details dt { font-weight: 700; }
+
+/* Feedback comments (giscus) under riff, song and scale pages */
+.page-feedback { margin-top: 3rem; }
+.page-feedback h2 { font-size: 1.5rem; font-weight: 700; }
+.page-feedback p { margin: 0.5rem 0 1rem; }

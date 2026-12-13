@@ -1,0 +1,12 @@
+{{- /* Replaces Hextra's comments partial: adds a short heading, and shows nothing
+       until hugo.yaml has the giscus repo and category IDs (giscus.app gives them). */ -}}
+{{- $on := site.Params.comments.enable | default false -}}
+{{- if ne .Params.comments nil }}{{ $on = .Params.comments }}{{ end -}}
+{{- $giscus := site.Params.comments.giscus -}}
+{{- if and $on (eq site.Params.comments.type "giscus") $giscus.repoId $giscus.categoryId -}}
+<section class="page-feedback" aria-labelledby="page-feedback">
+  <h2 id="page-feedback">Feedback</h2>
+  <p>Spotted a mistake, or got a tip for playing this? Leave a comment below. You'll need a GitHub account.</p>
+  {{ partial "components/giscus.html" . }}
+</section>
+{{- end -}}

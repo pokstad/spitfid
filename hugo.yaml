@@ -10,6 +10,19 @@ params:
     displayLogo: false
   footer:
     displayCopyright: false
+  # Feedback on riff, song and scale pages, kept as GitHub Discussions by giscus.
+  # Turned on for those pages by the cascade below. The IDs come from https://giscus.app;
+  # with either one blank, no comment box is shown.
+  comments:
+    enable: false
+    type: giscus
+    giscus:
+      repo: pokstad/spitfid
+      repoId: 'R_kgDOWRbKnw'
+      category: Announcements
+      categoryId: 'DIC_kwDOWRbKn84DNVze'
+      mapping: pathname
+      inputPosition: top
 
 markup:
   goldmark:
@@ -23,6 +36,10 @@ cascade:
   - type: docs
     target:
       path: '{/lessons,/lessons/**,/scales,/scales/**,/riffs,/riffs/**,/songs,/songs/**,/guitar,/guitar/**,/tools,/tools/**}'
+  # Feedback comments on each riff, song and scale page (not the section lists).
+  - comments: true
+    target:
+      path: '{/riffs/**,/songs/**,/scales/**}'
 
 menus:
   main:
