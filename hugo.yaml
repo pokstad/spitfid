@@ -10,7 +10,7 @@ params:
     displayLogo: false
   footer:
     displayCopyright: false
-  # Feedback on riff, song and scale pages, kept as GitHub Discussions by giscus.
+  # Feedback on riff, song, scale and skill pages, kept as GitHub Discussions by giscus.
   # Turned on for those pages by the cascade below. The IDs come from https://giscus.app;
   # with either one blank, no comment box is shown.
   comments:
@@ -36,10 +36,10 @@ cascade:
   - type: docs
     target:
       path: '{/skills,/skills/**,/scales,/scales/**,/riffs,/riffs/**,/songs,/songs/**,/guitar,/guitar/**,/tools,/tools/**}'
-  # Feedback comments on each riff, song and scale page (not the section lists).
+  # Feedback comments on each riff, song, scale and skill page (not the section lists).
   - comments: true
     target:
-      path: '{/riffs/**,/songs/**,/scales/**}'
+      path: '{/riffs/**,/songs/**,/scales/**,/skills/**}'
 
 menus:
   main:
