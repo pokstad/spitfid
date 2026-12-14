@@ -1,23 +1,45 @@
-# Guitar chord shapes for song pages, in standard tuning. "frets" lists the
+# Guitar chord shapes for song pages and the chord finder, in standard tuning. "frets" lists the
 # strings from low E to high E: x is muted, 0 is open, a number is the fret.
 # "barre" is a fret played with one finger across the strings.
 - { name: A, frets: x02220 }
+- { name: A6, frets: x02222 }
 - { name: A7, frets: x02020 }
 - { name: A7sus4, frets: x02030 }
 - { name: Am, frets: x02210 }
 - { name: Am7, frets: x02010 }
+- { name: Amaj7, frets: x02120 }
+- { name: Asus2, frets: x02200 }
+- { name: Asus4, frets: x02230 }
 - { name: B7, frets: x21202 }
 - { name: Bm, frets: x24432, barre: 2 }
+- { name: Bm7, frets: x20202 }
+- { name: Bm7b5, frets: x2323x }
 - { name: C, frets: x32010 }
+- { name: C6, frets: x32210 }
 - { name: C7, frets: x32310 }
 - { name: Cadd9, frets: x32033 }
+- { name: Cmaj7, frets: x32000 }
 - { name: D, frets: xx0232 }
+- { name: D6, frets: xx0202 }
 - { name: D7, frets: xx0212 }
 - { name: Dm, frets: xx0231 }
+- { name: Dm6, frets: xx0201 }
+- { name: Dm7, frets: xx0211 }
+- { name: Dmaj7, frets: xx0222 }
+- { name: Dsus2, frets: xx0230 }
+- { name: Dsus4, frets: xx0233 }
 - { name: E, frets: "022100" }
 - { name: E7, frets: "020100" }
 - { name: Em, frets: "022000" }
+- { name: Em6, frets: "022020" }
 - { name: Em7, frets: "022030" }
+- { name: Emaj7, frets: "021100" }
+- { name: Esus4, frets: "022200" }
 - { name: F, frets: "133211", barre: 1 }
+- { name: Fmaj7, frets: xx3210 }
 - { name: G, frets: "320003" }
+- { name: G6, frets: "320000" }
 - { name: G7, frets: "320001" }
+- { name: G9, frets: "320201" }
+- { name: Gmaj7, frets: "320002" }
+- { name: Gsus4, frets: "330013" }

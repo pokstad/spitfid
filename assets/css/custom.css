@@ -802,3 +802,71 @@ body,
 .site-footer p + p { margin-top: 0.35rem; font-size: 0.8125rem; }
 .site-footer a { text-decoration: underline; text-underline-offset: 2px; }
 .site-footer a:hover { color: var(--accent); }
+
+/* Folding sidebar (assets/js/sidebar.js): on wide screens a button at the top folds
+   the sidebar into a thin strip, giving the page its width. */
+.sidebar-toggle {
+  display: flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; margin: 0.75rem 0.75rem 0 auto; flex-shrink: 0;
+  border-radius: 0.375rem; color: var(--hx-color-gray-500); cursor: pointer;
+}
+.sidebar-toggle:hover, .sidebar-toggle:focus-visible { color: var(--accent); background: var(--hx-color-gray-100); }
+.dark .sidebar-toggle:hover, .dark .sidebar-toggle:focus-visible { background: var(--hx-color-gray-800); }
+.sidebar-toggle svg { transition: transform 0.2s; }
+@media (max-width: 767px) { .sidebar-toggle { display: none; } }
+@media (min-width: 768px) {
+  .hextra-sidebar-container { transition: width 0.2s; }
+  html.sidebar-collapsed .hextra-sidebar-container { width: 3.5rem; }
+  html.sidebar-collapsed .hextra-sidebar-container > :not(.sidebar-toggle) { display: none; }
+  html.sidebar-collapsed .sidebar-toggle { margin: 0.75rem auto 0; }
+  html.sidebar-collapsed .sidebar-toggle svg { transform: rotate(180deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hextra-sidebar-container, .sidebar-toggle svg { transition: none; }
+}
+
+/* Chord finder: a guitar chord's shape beside the holes that play it. */
+.chord-finder { margin: 1.5rem 0 2rem; }
+.chord-finder-controls { align-items: end; margin: 0 0 1.75rem; }
+.chord-finder-name { font: 400 2.75rem / 1.1 var(--display); color: var(--accent); }
+.chord-finder-tones { margin-bottom: 1.25rem; font-size: 1.0625rem; font-style: italic; }
+.chord-finder h3 { margin-bottom: .5rem; font: 400 1.25rem / 1.3 var(--display); }
+.chord-finder-pair { display: grid; gap: 1.5rem 2.5rem; align-items: start; }
+@media (min-width: 48rem) {
+  .chord-finder-pair { grid-template-columns: auto minmax(0, 1fr); }
+}
+.chord-finder .guitar-chords { margin: 0; gap: .5rem 1.25rem; }
+.chord-finder .guitar-chord { width: 6.5rem; }
+.chord-finder .guitar-chord figcaption { font: italic 400 .9375rem / 1.3 var(--hx-font-sans, inherit); }
+.chord-finder .guitar-chord .note { font-size: 6.5px; font-weight: 700; }
+.chord-finder .guitar-chord .fret { font-size: 9px; font-style: italic; }
+.chord-finder-holes { font: 400 1.75rem / 1.2 var(--display); }
+.chord-finder-holes.is-none { color: color-mix(in srgb, var(--ink) 55%, transparent); }
+.chord-finder-tab { margin: .25rem 0 .5rem; }
+.chord-finder-note { max-width: 32rem; margin: .5rem 0; font-size: .9375rem; font-style: italic; }
+.chord-harp { max-width: 32rem; margin: .75rem 0; }
+.chord-harp b {
+  border-color: color-mix(in srgb, var(--ink) 18%, transparent);
+  color: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+.chord-harp b.is-tone { color: var(--ink); }
+.chord-harp b.is-on.is-blow { border-color: var(--accent); background: var(--accent); color: var(--paper); }
+.chord-harp b.is-on.is-draw { border: 3px solid var(--accent); color: var(--accent); }
+.chord-finder-runs { font-size: .9375rem; }
+.chord-finder-runs button,
+.chord-chips button {
+  padding: .125rem .5rem;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font-size: .9375rem;
+  cursor: pointer;
+}
+.chord-finder-runs button:hover,
+.chord-chips button:hover { border-color: var(--accent); color: var(--accent); }
+.chord-finder-others,
+.chord-finder-list { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); }
+.chord-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chord-chips b { font-family: var(--display); font-weight: 400; }
+.chord-accidental { font-family: system-ui, sans-serif; font-weight: 700; }

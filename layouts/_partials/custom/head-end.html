@@ -6,3 +6,8 @@
   @font-face { font-family: "Vollkorn"; src: url("{{ "fonts/vollkorn.woff2" | relURL }}") format("woff2"); font-weight: 400 900; font-display: swap; }
   @font-face { font-family: "Vollkorn"; src: url("{{ "fonts/vollkorn-italic.woff2" | relURL }}") format("woff2"); font-weight: 400 900; font-style: italic; font-display: swap; }
 </style>
+{{- /* Folding sidebar (assets/js/sidebar.js). The saved choice is applied here, before
+       the page is drawn, so a folded sidebar doesn't flash open on every page. */ -}}
+<script>try { if (localStorage.getItem("sidebar") === "collapsed") document.documentElement.classList.add("sidebar-collapsed"); } catch {}</script>
+{{- $sidebarJs := resources.Get "js/sidebar.js" | minify | fingerprint }}
+<script src="{{ $sidebarJs.RelPermalink }}" integrity="{{ $sidebarJs.Data.Integrity }}" defer></script>

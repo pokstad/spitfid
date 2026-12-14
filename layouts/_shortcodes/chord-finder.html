@@ -1,0 +1,34 @@
+{{- /*
+Finds a guitar chord on the harmonica: the guitar shape, from data/guitar_chords.yaml
+or a barre shape, and the run of holes, all blown or all drawn, that plays it on
+the chosen harp. The music is in assets/js/chords/chords.js, which the tests check.
+
+  {{< chord-finder >}}
+*/ -}}
+{{- $js := resources.Get "js/chords/main.js" | js.Build (dict "minify" true "target" "es2022") | fingerprint -}}
+<section class="chord-finder not-prose" hidden>
+  <form class="picker chord-finder-controls" autocomplete="off">
+    <label>Chord <select name="root"></select></label>
+    <label>Type <select name="type"></select></label>
+    <label>Your harp <select name="harp"></select></label>
+  </form>
+  <div class="chord-finder-result" aria-live="polite">
+    <p class="chord-finder-name"></p>
+    <p class="chord-finder-tones"></p>
+    <div class="chord-finder-pair">
+      <div class="chord-finder-guitar">
+        <h3>Guitar</h3>
+        <div class="guitar-chords"></div>
+      </div>
+      <div class="chord-finder-harp"></div>
+    </div>
+    <div class="chord-finder-others"></div>
+  </div>
+  <div class="chord-finder-list">
+    <h3></h3>
+    <ul class="chord-chips"></ul>
+  </div>
+  <script type="application/json" class="chord-finder-shapes">{{ hugo.Data.guitar_chords | jsonify | safeJS }}</script>
+</section>
+<noscript><p>The chord finder needs JavaScript.</p></noscript>
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>

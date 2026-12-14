@@ -143,6 +143,10 @@ Use the `harptab` shortcode. The notation is documented in `layouts/_shortcodes/
 {{< /harptab >}}
 ```
 
+## Chord finder
+
+The page at `content/tools/chords.md` uses the `chord-finder` shortcode: pick a guitar chord, such as G7 or Bm7♭5, from its menus to see its guitar shape and the run of holes, all blown or all drawn, that plays it on your harp. The music is in `assets/js/chords/chords.js`, and `tests/chords.test.mjs` checks it. Guitar shapes come from `data/guitar_chords.yaml` first, then from barre shapes; the tests check that every shape in that file is the chord it's named.
+
 ## Harp listener
 
 The page at `content/tools/listen.md` uses the `harp-listener` shortcode, which listens through the microphone, shows the hole being played, and writes the holes played as tab under the chart as you go. Its script is a few modules in `assets/js/listener`, which Hugo bundles into one file:
