@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 
@@ -23,6 +24,18 @@ def test_a_clip(audio_dir):
     code, out = run(audio_dir / "tone.flac", "--harp", "C", "--from", "0.25", "--to", "0.75")
     assert code == 0
     assert "0.50 seconds" in out
+
+
+def test_notes_as_json(audio_dir):
+    out = subprocess.run(
+        [sys.executable, "-m", "transcriber", str(audio_dir / "vcsl/c-blow-5-normal.flac"), "--harp", "C", "--json"],
+        capture_output=True, text=True,
+    )
+    assert "Notes: 5\n" in out.stderr
+    # Only the JSON goes to stdout, so it can be piped to another program.
+    [note] = json.loads(out.stdout)
+    assert (note["midi"], note["name"], note["tab"]) == (76, "E5", "5")
+    assert 0 <= note["start"] < note["end"] <= 1.6
 
 
 def test_the_title_says_where_it_came_from(audio_dir):

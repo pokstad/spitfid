@@ -14,6 +14,7 @@ the transcriber, a Python command-line tool, in transcriber/. The tasks for each
 their own group. Repo-wide tooling, such as the file rules, is in tools/.
 """
 
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -137,6 +138,14 @@ def transcriber_synth_fixtures(c):
         c.run(f"{PY} tests/fixtures/make_audio.py", echo=True)
 
 
+@task(help={"source": "a folder holding VCSL's Special 20 sustains, as WAV files"})
+def transcriber_vcsl_fixtures(c, source):
+    """Remakes the VCSL harmonica fixtures (tests/fixtures/import_vcsl.py)."""
+    source = Path(source).resolve()
+    with c.cd(TRANSCRIBER):
+        c.run(f"{PY} tests/fixtures/import_vcsl.py {shlex.quote(str(source))}", echo=True)
+
+
 # Everything.
 
 
@@ -154,6 +163,7 @@ transcriber = Collection("transcriber")
 transcriber.add_task(transcriber_test, "test")
 transcriber.add_task(transcriber_fixture, "fixture")
 transcriber.add_task(transcriber_synth_fixtures, "synth-fixtures")
+transcriber.add_task(transcriber_vcsl_fixtures, "vcsl-fixtures")
 
 tools = Collection("tools")
 tools.add_task(tools_test, "test")

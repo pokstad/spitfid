@@ -2,13 +2,13 @@
 
 A Python command-line tool that turns a harmonica recording into a transcription: its audio, MIDI and harmonica tab in one HTML file. It's for making high quality riff and song pages for the site. The plan and progress are in [issue #2](https://github.com/pokstad/spitfid/issues/2).
 
-So far it reads a recording and trims it to the clip to analyze (#3). Finding the notes, and writing the transcription, come next.
+So far it reads a recording, trims it to the clip to analyze (#3), and finds the notes and their holes (#4). Bends, repeated notes with no gap between them, and writing the transcription come next.
 
 ```
 python -m transcriber lick.m4a --harp C --from 12.4 --to 15.8 -o lick.html
 ```
 
-`python -m transcriber --help` lists every option.
+`python -m transcriber --help` lists every option. `--json` prints each note found, with its times and pitch.
 
 ## Setup and tests
 
@@ -25,9 +25,29 @@ WAV, FLAC, OGG and MP3 are read without anything else installed. Other formats, 
 - `src/transcriber/`: the package
   - `cli.py`: the command line
   - `audio.py`: reading recordings and trimming them
+  - `pitch.py`: finding the pitch over time, and the notes
+  - `harp.py`: the harp's layout, matching the site's `harp.js`
   - `fixtures.py`: making audio fixtures
 - `tests/`: the tests, run with pytest
 - `tests/fixtures/audio/`: audio fixtures, each listed in its `SOURCES.md`
+
+## Accuracy
+
+`tests/test_accuracy.py` holds tables of notes and phrases played on real harps, in levels that get harder. To test more playing, add a row. `invoke transcriber.test -k level3` runs one level.
+
+| Level | What's played |
+| --- | --- |
+| 1 | Steady single notes |
+| 2 | Soft and accented notes |
+| 3 | Vibrato and hand vibrato |
+| 4 | Staccato |
+| 5 | Phrases with gaps between notes |
+| 6 | Notes run together, and octave leaps |
+| 7 | The same note repeated |
+| 8 | Fast notes, and mixed styles |
+| 9 | Background noise |
+
+The notes are in `tests/fixtures/audio/vcsl`, from [VCSL](https://github.com/sgossner/VCSL) (CC0). They're all blow notes; draw notes and bends aren't covered yet.
 
 ## Adding an audio fixture
 

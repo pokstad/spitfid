@@ -8,12 +8,18 @@ on:
       - main
     paths:
       - 'transcriber/**'
+      # The harp layout, which the transcriber's must match (transcriber/tests/test_harp.py).
+      - 'site/assets/js/listener/harp.js'
+      - 'site/assets/js/listener/pitch.js'
       - 'tasks.py'
       - 'requirements-dev.txt'
       - '.github/workflows/transcriber.yml'
   pull_request:
     paths:
       - 'transcriber/**'
+      # The harp layout, which the transcriber's must match (transcriber/tests/test_harp.py).
+      - 'site/assets/js/listener/harp.js'
+      - 'site/assets/js/listener/pitch.js'
       - 'tasks.py'
       - 'requirements-dev.txt'
       - '.github/workflows/transcriber.yml'
@@ -37,6 +43,11 @@ jobs:
       # any that need it fail here if it's missing, rather than being skipped.
       - name: Install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      # For the test that compares the harp layout with the site's.
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
