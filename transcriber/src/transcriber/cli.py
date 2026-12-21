@@ -43,14 +43,14 @@ def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="python -m transcriber",
         description="Turn a harmonica recording into a transcription: its audio, MIDI and tab in one HTML file.",
-        epilog="WAV files need nothing else installed. Every other format (MP3, M4A, OGG, FLAC and more) needs ffmpeg.",
+        epilog="WAV, FLAC, OGG and MP3 files need nothing else installed. Every other format, such as M4A, needs ffmpeg.",
     )
-    p.add_argument("file", help="the recording: WAV, MP3, M4A, OGG or anything else ffmpeg reads")
+    p.add_argument("file", help="the recording: WAV, FLAC, OGG, MP3 or anything else ffmpeg reads")
     p.add_argument("--harp", type=harp_key, metavar="KEY", help="the harp's key, such as C, Bb or F#")
     p.add_argument("--from", dest="start", type=seconds, metavar="TIME", help="where the clip starts, in seconds or m:ss (default: the start)")
     p.add_argument("--to", dest="end", type=seconds, metavar="TIME", help="where the clip ends, in seconds or m:ss (default: the end)")
     p.add_argument("-o", "--output", type=Path, metavar="FILE", help="the transcription to write (default: the recording's name, ending in .html)")
-    p.add_argument("--title", help="the transcription's title (default: from the recording's name)")
+    p.add_argument("--title", help="the transcription's title (default: from the file name)")
     return p
 
 
@@ -65,7 +65,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {e}", file=sys.stderr)
         return 1
     start = args.start or 0.0
-    print(f"{title}: {clip.duration:.2f} seconds from {start:.2f} s, at {clip.rate} Hz", file=sys.stderr)
+    print(f"Title: {title}" + ("" if args.title else " (from the file name)"), file=sys.stderr)
+    print(f"Clip: {clip.duration:.2f} seconds from {start:.2f} s, at {clip.rate} Hz", file=sys.stderr)
     if args.harp:
         print(f"Harp: {args.harp}", file=sys.stderr)
     # Analysis (#4 to #8) and writing the transcription to `output` (#9) come next.

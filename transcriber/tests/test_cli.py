@@ -25,6 +25,13 @@ def test_a_clip(audio_dir):
     assert "0.50 seconds" in out
 
 
+def test_the_title_says_where_it_came_from(audio_dir):
+    _, out = run(audio_dir / "tone.flac")
+    assert "Title: Tone (from the file name)" in out
+    _, out = run(audio_dir / "tone.flac", "--title", "My lick")
+    assert "Title: My lick\n" in out
+
+
 def test_a_corrupt_file_fails_clearly(audio_dir, tmp_path):
     cut = tmp_path / "cut.wav"
     cut.write_bytes(b"RIFF" + (1000).to_bytes(4, "little") + b"WAVEfmt " + bytes(10))
