@@ -2,7 +2,7 @@
 
 A site about the spit fiddle (harmonica) and the git fiddle (guitar): learning harmonica and playing it alongside a guitar, built with [Hugo](https://gohugo.io) and the [Hextra](https://github.com/imfing/hextra) theme. It's published to GitHub Pages.
 
-This folder is the whole site, and every path below is relative to it.
+This folder is the whole site, and every path below is relative to it. The rest of the repo is described in the [README at the top](../README.md).
 
 ## Local development
 
@@ -11,6 +11,8 @@ Requires Hugo and Go (`brew install hugo go`). From this folder:
 ```
 ./run.sh
 ```
+
+or, from anywhere in the repo, `invoke site.serve`.
 
 ## Adding a riff or song
 
@@ -173,7 +175,7 @@ The tests need Node 22 or later and nothing else. From this folder:
 node --test
 ```
 
-GitHub Actions runs them (in `.github/workflows/site.yml`) on every pull request and every push to `main` that changes the site. The site is only built and published to GitHub Pages once they all pass.
+or, from anywhere in the repo, `invoke site.test`. GitHub Actions runs them (in `.github/workflows/site.yml`) on every pull request and every push to `main` that changes the site. The site is only built and published to GitHub Pages once they all pass.
 
 `tests/listener/hearing.test.mjs` plays made-up harmonica notes to the listener, the way the page reads the microphone, and checks it lights the right hole: every hole in low, middle and high keys, bends, vibrato, fast tonguing, and every riff and song in `assets/abc`. Real takes can be added to `tests/listener/recordings` with the tab that was played (its README says how), and
 

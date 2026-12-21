@@ -1,17 +1,22 @@
 name: Site
 
-# The GitHub Pages site, in site/. Runs only when the site changes.
+# The GitHub Pages site, in site/. Runs only when the site, or the tasks that test it,
+# change; the transcriber has its own workflow, so it never holds up a deploy.
 on:
   push:
     branches:
       - main
     paths:
       - 'site/**'
+      - 'tasks.py'
+      - 'requirements-dev.txt'
       - '.github/workflows/site.yml'
   # Pull requests run the tests only; nothing is built or published.
   pull_request:
     paths:
       - 'site/**'
+      - 'tasks.py'
+      - 'requirements-dev.txt'
       - '.github/workflows/site.yml'
   workflow_dispatch:
 
@@ -40,9 +45,17 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Run unit tests
-        working-directory: site
-        run: node --test
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install the tasks
+        run: pip install -r requirements-dev.txt
+      # The same task as locally (tasks.py).
+      - name: Run the site's tests
+        run: invoke site.test
 
   build:
     needs: test

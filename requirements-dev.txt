@@ -1,0 +1,7 @@
+# For working on the repo as a whole: the tasks in tasks.py (run with `invoke`) and the
+# repo-wide file checks in tools/. The transcriber has its own dependencies, in
+# transcriber/pyproject.toml.
+invoke==3.0.3
+numpy==2.5.5
+pytest==9.2.0
+soundfile==0.14.0
