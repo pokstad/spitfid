@@ -1,0 +1,38 @@
+name: Checks
+
+# Repo-wide rules for every file, on every push and pull request, whatever changed:
+# no file over 1 MB, and all audio mono FLAC of at most 10 seconds, listed in a
+# SOURCES.md beside it. See tools/files.py.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  files:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install the tasks
+        run: pip install -r requirements-dev.txt
+      # The same tasks as locally (tasks.py).
+      - name: Check every file
+        run: invoke check-files
+      - name: Test the checks
+        run: invoke tools.test
