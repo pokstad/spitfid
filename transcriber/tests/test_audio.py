@@ -30,8 +30,9 @@ def wav(path, samples, *, bits=16, tag=1, channels=1, rate=RATE, extensible=Fals
     else:
         fmt = struct.pack("<HHIIHH", tag, channels, rate, rate * block, block, bits)
     chunks = b"fmt " + struct.pack("<I", len(fmt)) + fmt
-    # A chunk the reader must step over, of odd length to test the padding.
-    chunks += b"LIST" + struct.pack("<I", 3) + b"abc\x00"
+    # A chunk the reader must step over, of odd length to test the padding. (Not a LIST
+    # chunk: ffmpeg rejects one this short.)
+    chunks += b"junk" + struct.pack("<I", 3) + b"abc\x00"
     chunks += b"data" + struct.pack("<I", len(body)) + body
     path.write_bytes(b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks)
     return path
