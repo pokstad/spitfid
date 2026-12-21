@@ -45,8 +45,9 @@ jobs:
           cache-dependency-path: |
             requirements-dev.txt
             transcriber/pyproject.toml
+      # The last package shows each failed test, with its message, on the pull request.
       - name: Install the tasks and the transcriber
-        run: pip install -r requirements-dev.txt -e 'transcriber[test]'
+        run: pip install -r requirements-dev.txt -e 'transcriber[test]' pytest-github-actions-annotate-failures==0.4.3
       # The same task as locally (tasks.py).
       - name: Run the transcriber's tests
         run: invoke transcriber.test
