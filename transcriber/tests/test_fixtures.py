@@ -66,3 +66,13 @@ def test_high_rates_are_resampled(tmp_path):
     written = write_flac(tmp_path / "x.flac", clip)
     assert written.rate == 48000
     assert soundfile.info(str(tmp_path / "x.flac")).samplerate == 48000
+
+
+def test_a_fixture_in_its_own_folder_cut_to_length(repo, tmp_path):
+    soundfile.write(str(tmp_path / "x.wav"), noise(3), RATE)
+    dst = make(tmp_path / "x.wav", "library/note", None, None, root=repo, longest=1.5)
+    assert dst == repo / FIXTURES / "library/note.flac"
+    assert load(dst).duration == pytest.approx(1.5)
+    # Its entry goes in that folder's SOURCES.md, under the file's own name.
+    assert "## note.flac\n" in (dst.parent / "SOURCES.md").read_text()
+    assert "note.flac" not in sources(repo)

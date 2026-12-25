@@ -24,6 +24,7 @@ Then `invoke --list` shows every task. The main ones:
 - `invoke check-files`: the file rules
 - `invoke site.test`, `invoke site.serve`, `invoke site.build`
 - `invoke transcriber.test`, `invoke transcriber.fixture`
+- `invoke transcriber.requirements`: which of the transcriber's requirements are met, by issue
 
 The site's tests also need Node 22, and building it needs Hugo and Go. The transcriber's tests need `ffmpeg` (`brew install ffmpeg`) for formats other than WAV, FLAC, OGG and MP3; without it, those tests are skipped locally.
 

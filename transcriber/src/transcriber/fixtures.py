@@ -43,15 +43,20 @@ def write_flac(path: Path, clip: Audio) -> Audio:
     return clip
 
 
-def make(source: Path, name: str, start: float | None, end: float | None, *, root: Path = Path("."), **about: str) -> Path:
+def make(source: Path, name: str, start: float | None, end: float | None, *, root: Path = Path("."), longest: float | None = None, **about: str) -> Path:
     """Makes the fixture `name` (a .flac file in tests/fixtures/audio under root, the
     transcriber project's folder) from part of a recording, and adds its entry to the
     SOURCES.md there, with each of `about` (such as url, license, credit and notes) as
-    a line."""
+    a line. The name can start with a folder there. longest cuts the clip to at most that
+    many seconds, for making many fixtures at once."""
     if not name.endswith(".flac"):
         name += ".flac"
     dst = root / FIXTURES / name
-    clip = write_flac(dst, trim(load(source), start, end, names=("--start", "--end")))
+    recording = load(source)
+    if longest is not None and end is None and recording.duration > (start or 0) + longest:
+        end = (start or 0) + longest
+    clip = write_flac(dst, trim(recording, start, end, names=("--start", "--end")))
+    name = dst.name
     src = dst.parent / "SOURCES.md"
     text = src.read_text() if src.is_file() else ""
     text = re.sub(rf"^## {re.escape(name)}\n(?:(?!## ).*\n?)*", "", text, flags=re.MULTILINE)

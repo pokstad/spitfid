@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest==9.2.0"]
+test = ["pytest==9.2.0", "pytest-bdd==9.0.1"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

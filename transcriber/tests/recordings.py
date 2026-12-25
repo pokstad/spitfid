@@ -1,0 +1,69 @@
+"""The recorded notes the requirements are tested on, and phrases built from them.
+
+The notes are in fixtures/audio/vcsl (blow notes from VCSL) and, once recorded,
+fixtures/audio/recorded (draw notes and bends, issue #18).
+"""
+
+from functools import cache
+from pathlib import Path
+
+import numpy as np
+
+from transcriber.audio import Audio, load
+from transcriber.harp import holes_for, midi_for
+
+AUDIO = Path(__file__).parent / "fixtures" / "audio"
+
+
+@cache
+def blow(harp: str, hole: str, style: str) -> Audio:
+    """A VCSL blow note, such as blow("C", "5", "vibrato"). Staccato comes in two takes,
+    as "staccato-1" and "staccato-2"."""
+    return load(AUDIO / "vcsl" / f"{harp.lower()}-blow-{hole}-{style}.flac")
+
+
+def recorded(harp: str, tab: str) -> Audio:
+    """A note recorded for issue #18, such as recorded("C", "-4'"), from
+    fixtures/audio/recorded/c-draw-4-bend-1.flac."""
+    breath = "draw" if tab.startswith("-") else "blow"
+    hole = tab.strip("-'")
+    bend = tab.count("'")
+    return load(AUDIO / "recorded" / (f"{harp.lower()}-{breath}-{hole}" + (f"-bend-{bend}" if bend else "") + ".flac"))
+
+
+def shown(harp: str, hole: str) -> str:
+    """The tab for a hole's blow note. Hole 3 blow is shown as draw 2, the same pitch."""
+    return holes_for(harp)[midi_for(harp, hole)]
+
+
+def onset(c: Audio) -> int:
+    """The sample where a clip's note can first be heard: when it comes within 20 dB of
+    its usual loudness. Some clips open with a moment of near-silent breath. This looks
+    only at loudness, so it doesn't depend on the pitch tracking being tested."""
+    block = c.rate // 200
+    n = len(c.samples) // block
+    level = np.sqrt(np.mean(c.samples[: n * block].reshape(n, block) ** 2, axis=1))
+    return int(np.argmax(level >= np.percentile(level, 75) / 10)) * block
+
+
+def phrase(harp: str, holes: list[str], styles: list[str], length: float, gap: float, noise: float | None) -> tuple[Audio, list[float]]:
+    """A phrase of blow notes, each lasting length seconds with gap seconds of silence
+    between them (0 runs them together), with background noise that many dB below it.
+    Returns the sound and when each note starts."""
+    parts, starts, at = [np.zeros(4410)], [], 0.1
+    for i, hole in enumerate(holes):
+        c = blow(harp, hole, styles[i % len(styles)])
+        # Notes run together skip the attack, so there's no dip between them.
+        first = int(0.2 * c.rate) if gap == 0 else onset(c)
+        x = c.samples[first : first + round(length * c.rate)].astype(np.float64)
+        fade = np.linspace(0, 1, 220)
+        x[:220] *= fade
+        x[-220:] *= fade[::-1]
+        starts.append(at)
+        parts += [x, np.zeros(round(gap * c.rate))]
+        at += (len(x) + len(parts[-1])) / c.rate
+    out = np.concatenate([*parts, np.zeros(4410)])
+    if noise is not None:
+        level = np.sqrt(np.mean(out**2)) * 10 ** (-noise / 20)
+        out = out + np.random.default_rng(1).normal(0, level, len(out))
+    return Audio(np.clip(out, -1, 1).astype(np.float32), c.rate), starts

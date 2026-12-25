@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
 from .audio import AudioError, load, trim
+from .harp import KEYS, note_name
 
-# Harp keys as the site names them, as in assets/js/listener/pitch.js.
-KEYS = ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"]
 # Other spellings of the same keys, so "Bb", "A#" and "bb" all work.
 _SPELLINGS = {
     "C": 0, "B#": 0, "C#": 1, "DB": 1, "D": 2, "D#": 3, "EB": 3, "E": 4, "FB": 4, "E#": 5, "F": 5,
@@ -51,6 +51,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--to", dest="end", type=seconds, metavar="TIME", help="where the clip ends, in seconds or m:ss (default: the end)")
     p.add_argument("-o", "--output", type=Path, metavar="FILE", help="the transcription to write (default: the recording's name, ending in .html)")
     p.add_argument("--title", help="the transcription's title (default: from the file name)")
+    p.add_argument("--json", action="store_true", help="print the notes found as JSON, for checking them by hand")
     return p
 
 
@@ -69,6 +70,13 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Clip: {clip.duration:.2f} seconds from {start:.2f} s, at {clip.rate} Hz", file=sys.stderr)
     if args.harp:
         print(f"Harp: {args.harp}", file=sys.stderr)
-    # Analysis (#4 to #8) and writing the transcription to `output` (#9) come next.
+    from .pitch import transcribe  # here because librosa is slow to load
+
+    notes = transcribe(clip, args.harp)
+    if args.json:
+        print(json.dumps([n.as_dict() for n in notes], ensure_ascii=False))
+    # A note the harp can't play, or any note without --harp, is shown by name.
+    print("Notes: " + (" ".join(n.tab or note_name(n.midi) for n in notes) or "none found"), file=sys.stderr)
+    # Better notes (#5 to #8) and writing the transcription to `output` (#9) come next.
     print(f"Writing the transcription to {output} isn't built yet.", file=sys.stderr)
     return 0
