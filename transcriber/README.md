@@ -29,11 +29,23 @@ WAV, FLAC, OGG and MP3 are read without anything else installed. Other formats, 
   - `harp.py`: the harp's layout, matching the site's `harp.js`
   - `fixtures.py`: making audio fixtures
 - `tests/`: the tests, run with pytest
+  - `features/`: the requirements, by issue
+  - `recordings.py`: the recorded notes, and phrases built from them
 - `tests/fixtures/audio/`: audio fixtures, each listed in its `SOURCES.md`
 
-## Accuracy
+## Requirements
 
-`tests/test_accuracy.py` holds tables of notes and phrases played on real harps, in levels that get harder. To test more playing, add a row. `invoke transcriber.test -k level3` runs one level.
+Each issue's requirements are written as scenarios in a feature file in `tests/features`, such as `pitch.feature` for #4, and run as tests with [pytest-bdd](https://pytest-bdd.readthedocs.io). See which are met with:
+
+```
+invoke transcriber.requirements
+```
+
+It lists each requirement as met (✓), not met (✗, with why) or pending (…, waiting on what its description says). In CI, the same list is on each run's summary page. A requirement that isn't met yet but is planned is tagged `@pending`. A feature's steps are in the test file of the same name, such as `test_pitch.py`.
+
+### Accuracy
+
+The accuracy requirements in `pitch.feature` have tables of notes and phrases played on real harps, in levels that get harder. To test more playing, add a row to an `Examples` table.
 
 | Level | What's played |
 | --- | --- |

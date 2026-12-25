@@ -62,3 +62,7 @@ jobs:
       # The same task as locally (tasks.py).
       - name: Run the transcriber's tests
         run: invoke transcriber.test
+      # Which requirements are met, by issue, on the run's summary page.
+      - name: Report the requirements
+        if: ${{ !cancelled() }}
+        run: invoke transcriber.requirements --summary

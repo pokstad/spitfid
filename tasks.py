@@ -7,6 +7,7 @@
     invoke site.test                 the site's JavaScript tests
     invoke site.serve                run the site locally
     invoke transcriber.test          the transcriber's Python tests
+    invoke transcriber.requirements  which of the transcriber's requirements are met
     invoke transcriber.fixture ...   make an audio fixture from part of a recording
 
 The repo has two parts, kept apart: the site in site/, published to GitHub Pages, and
@@ -14,9 +15,11 @@ the transcriber, a Python command-line tool, in transcriber/. The tasks for each
 their own group. Repo-wide tooling, such as the file rules, is in tools/.
 """
 
+import os
 import shlex
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from invoke import Collection, task
@@ -138,6 +141,26 @@ def transcriber_synth_fixtures(c):
         c.run(f"{PY} tests/fixtures/make_audio.py", echo=True)
 
 
+@task(help={"summary": "also add the report, as Markdown, to the GitHub Actions job summary"})
+def transcriber_requirements(c, summary=False):
+    """Runs the transcriber's tests and reports which of its requirements are met: the
+    scenarios in tests/features, by issue."""
+    sys.path.insert(0, str(ROOT))
+    from tools.requirements import collect, report, unmet
+
+    with tempfile.TemporaryDirectory() as tmp:
+        results = Path(tmp) / "results.json"
+        with c.cd(TRANSCRIBER):
+            ran = c.run(f"{PY} -m pytest -q -p no:cacheprovider --cucumber-json={shlex.quote(str(results))}", warn=True, hide="stdout")
+        features = collect(TRANSCRIBER / "tests" / "features", results, TRANSCRIBER)
+    print(report(features))
+    if summary and os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+            f.write("## Transcriber requirements\n\n" + report(features, markdown=True))
+    if unmet(features) or ran.failed:
+        raise Exit("Some requirements aren't met, or other tests failed: run `invoke transcriber.test` for the details.", code=1)
+
+
 @task(help={"source": "a folder holding VCSL's Special 20 sustains, as WAV files"})
 def transcriber_vcsl_fixtures(c, source):
     """Remakes the VCSL harmonica fixtures (tests/fixtures/import_vcsl.py)."""
@@ -163,6 +186,7 @@ transcriber = Collection("transcriber")
 transcriber.add_task(transcriber_test, "test")
 transcriber.add_task(transcriber_fixture, "fixture")
 transcriber.add_task(transcriber_synth_fixtures, "synth-fixtures")
+transcriber.add_task(transcriber_requirements, "requirements")
 transcriber.add_task(transcriber_vcsl_fixtures, "vcsl-fixtures")
 
 tools = Collection("tools")
