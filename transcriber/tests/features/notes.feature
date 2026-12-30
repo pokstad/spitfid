@@ -1,30 +1,31 @@
 @issue-5
 Feature: Split recordings into the notes a player would write down
   Issue #5. Issue #4 finds a note wherever the pitch holds steady. A player writes down
-  something different: a hole tongued three times is three notes, a long note with
+  something different: a hole articulated three times is three notes, a long note with
   vibrato is one, and the pitches a bend slides through on its way aren't notes at all.
 
   Each scenario names what it's tested on. "VCSL" means built from the VCSL blow notes,
   so it can be tested now. "Recordings" means real playing that hasn't been recorded
   yet. Every scenario is @pending until the work it describes is done.
 
-  Rule: A note tongued again is a new note
+  Rule: A note articulated again is a new note
 
     @pending
-    Scenario: A hole tongued three times with no silence between is three notes
+    Scenario: A hole articulated three times with no silence between is three notes
       Not built yet. Tested on VCSL: one held note, with a 30 ms dip of 20 dB where each
-      new note is tongued.
+      new note is articulated.
 
-      Given hole 4 blow on a C harp, tongued 3 times with no gap
+      Given hole 4 blow on a C harp, articulated 3 times with no gap
       When the phrase is transcribed
       Then its notes are 4 4 4
-      And each note starts within 50 ms of when it was tongued
+      And each note starts within 50 ms of when it was articulated
 
     @pending
-    Scenario: Real tongued repeats are split where the player tongues them
-      Waiting on recordings of tongued repeats.
+    Scenario: Real repeated notes are split where the player articulates them
+      Waiting on recordings of repeated notes, articulated with the tongue ("ta", "da",
+      "ta-ka") and with the throat ("huh").
 
-      Given the recordings of tongued repeats
+      Given the recordings of repeated notes
       When each is transcribed
       Then each is scored against the notes played
 
@@ -108,7 +109,7 @@ Feature: Split recordings into the notes a player would write down
 
       Examples:
         | group           | found | extra | tested on  |
-        | tongued repeats | 95    | 5     | VCSL       |
+        | repeated notes  | 95    | 5     | VCSL       |
         | slurs           | 95    | 5     | VCSL       |
         | hand vibrato    | 100   | 0     | VCSL       |
         | throat vibrato  | 95    | 5     | recordings |
