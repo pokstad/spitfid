@@ -26,6 +26,18 @@ Feature: Make toast
   Rule: It pops up
 
     @pending
+    Scenario Outline: Pop up at <when>
+      Waiting on a <part>.
+
+      Given toast
+      Then it pops
+
+      Examples:
+        | when  | part   |
+        | dawn  | timer  |
+        | noon  | spring |
+
+    @pending
     Scenario: Pop up when done
       Waiting on a spring.
 
@@ -57,18 +69,28 @@ def test_each_requirement_has_its_status(tmp_path):
     ])
     assert f.issue == "9"
     by_name = {s.name: s for s in f.scenarios}
-    assert [s.rule for s in f.scenarios] == ["It browns", "It browns", "It pops up", "It pops up"]
-    assert by_name["Settings"].examples == 2
+    assert [s.rule for s in f.scenarios] == ["It browns", "It browns", "It pops up", "It pops up", "It pops up"]
+    assert by_name["Settings"].rows == [{"n": "1"}, {"n": "2"}]
     assert by_name["Pop up when done"].description == "Waiting on a spring."
     text = report([f])
     assert "Issue #9: Make toast" in text
-    assert "2 met, 1 not met, 1 pending, 1 not run" in text
+    assert "2 met, 1 not met, 3 pending, 1 not run" in text
+    # A pending outline shows each of its examples, filled in.
+    assert "… Pop up at noon — Waiting on a spring." in text
     assert "✓ Bread goes in" in text
     assert "✗ Settings 2 — assert 'pale' == 'brown'" in text
     assert "… Pop up when done — Waiting on a spring." in text
     assert "? Never run" in text
     # A failure and a requirement that wasn't run both fail the task; pending doesn't.
     assert unmet([f]) == 2
+
+
+def test_features_are_in_issue_order(tmp_path):
+    setup(tmp_path, [])
+    for n in (10, 2):
+        (tmp_path / "features" / f"f{n}.feature").write_text(f"@issue-{n}\nFeature: F{n}\n  Scenario: S\n    Given x\n")
+    features = collect(tmp_path / "features", tmp_path / "results.json", tmp_path)
+    assert [f.issue for f in features] == ["2", "9", "10"]
 
 
 def test_markdown(tmp_path):

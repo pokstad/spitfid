@@ -28,7 +28,7 @@ class Scenario:
     rule: str | None
     tags: set[str]
     description: str = ""
-    examples: int = 0  # rows, for a Scenario Outline
+    rows: list[dict[str, str]] = field(default_factory=list)  # a Scenario Outline's examples
     results: list[tuple[str, str, str]] = field(default_factory=list)  # (name, status, why)
 
 
@@ -49,7 +49,8 @@ def read_feature(path: Path) -> Feature:
     rule = None
     tags: set[str] = set()
     scenario = None
-    in_examples = header = in_description = False
+    in_examples = in_description = False
+    columns: list[str] = []
     for number, raw in enumerate(path.read_text().splitlines(), 1):
         line = raw.strip()
         if line.startswith("@"):
@@ -71,12 +72,13 @@ def read_feature(path: Path) -> Feature:
         if re.match(r"(Given|When|Then|And|But|\*)\b", line):
             in_description = False
         elif scenario and line.startswith("Examples:"):
-            in_examples, header, in_description = True, True, False
+            in_examples, in_description, columns = True, False, []
         elif scenario and in_examples and line.startswith("|"):
-            if header:
-                header = False
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if columns:
+                scenario.rows.append(dict(zip(columns, cells)))
             else:
-                scenario.examples += 1
+                columns = cells
         elif scenario and in_description and line:
             scenario.description = (scenario.description + " " + line).strip()
     if feature is None:
@@ -99,6 +101,11 @@ def apply_results(features: list[Feature], results: list[dict], root: Path) -> N
             by_place[candidates[0]].results.append((element["name"], status, why))
 
 
+def fill(text: str, row: dict[str, str]) -> str:
+    """A Scenario Outline's text for one row of its examples."""
+    return re.sub(r"<([^<>]+)>", lambda m: row.get(m[1], m[0]), text)
+
+
 def status(s: Scenario) -> str:
     if not s.results:
         return PENDING if "pending" in s.tags else NOT_RUN
@@ -111,7 +118,7 @@ def report(features: list[Feature], markdown: bool = False) -> str:
     for f in features:
         counts = {k: 0 for k in MARK}
         for s in f.scenarios:
-            for r in s.results or [(s.name, status(s), "")] * max(1, s.examples):
+            for r in s.results or [(s.name, status(s), "")] * max(1, len(s.rows)):
                 counts[r[1]] += 1
         summary = ", ".join(f"{n} {k}" for k, n in counts.items() if n)
         title = (f"Issue #{f.issue}: " if f.issue else "") + f.name
@@ -121,11 +128,7 @@ def report(features: list[Feature], markdown: bool = False) -> str:
             if s.rule != rule:
                 rule = s.rule
                 out.append(f"**{rule}**" if markdown else f"  {rule}")
-            results = s.results
-            if not results:
-                count = f" ({s.examples} examples)" if s.examples else ""
-                why = f": {s.description}" if s.description else ""
-                results = [(s.name + count, status(s), why.lstrip(": "))]
+            results = s.results or [(fill(s.name, row), status(s), fill(s.description, row)) for row in s.rows or [{}]]
             for name, st, why in results:
                 line = f"{MARK[st]} {name}"
                 if st != MET and why:
@@ -145,7 +148,9 @@ def failure(error: str) -> str:
 
 
 def collect(feature_dir: Path, results_path: Path, root: Path) -> list[Feature]:
-    features = [read_feature(p) for p in sorted(feature_dir.rglob("*.feature"))]
+    features = [read_feature(p) for p in feature_dir.rglob("*.feature")]
+    # By issue number, then name; features with no issue last.
+    features.sort(key=lambda f: (f.issue is None, int(f.issue) if f.issue and f.issue.isdigit() else 0, f.name))
     results = json.loads(results_path.read_text()) if results_path.is_file() else []
     apply_results(features, results, root)
     return features
