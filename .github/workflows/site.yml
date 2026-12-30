@@ -1,7 +1,7 @@
 name: Site
 
 # The GitHub Pages site, in site/. Runs only when the site, or the tasks that test it,
-# change; the transcriber has its own workflow, so it never holds up a deploy.
+# change.
 on:
   push:
     branches:

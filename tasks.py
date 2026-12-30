@@ -6,20 +6,15 @@
     invoke ci                        everything CI runs
     invoke site.test                 the site's JavaScript tests
     invoke site.serve                run the site locally
-    invoke transcriber.test          the transcriber's Python tests
-    invoke transcriber.requirements  which of the transcriber's requirements are met
-    invoke transcriber.fixture ...   make an audio fixture from part of a recording
+    invoke site.build                build the site, as CI does
 
-The repo has two parts, kept apart: the site in site/, published to GitHub Pages, and
-the transcriber, a Python command-line tool, in transcriber/. The tasks for each are in
-their own group. Repo-wide tooling, such as the file rules, is in tools/.
+The site is in site/, published to GitHub Pages. Repo-wide tooling, such as the file
+rules, is in tools/. The transcriber, which makes transcriptions for the site, is in its
+own repo: https://github.com/pokstad/harmonican
 """
 
-import os
-import shlex
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 from invoke import Collection, task
@@ -27,7 +22,6 @@ from invoke.exceptions import Exit
 
 ROOT = Path(__file__).parent
 SITE = ROOT / "site"
-TRANSCRIBER = ROOT / "transcriber"
 PY = sys.executable
 
 
@@ -36,9 +30,9 @@ PY = sys.executable
 
 @task
 def setup(c):
-    """Installs what the tasks need: the repo's tools, and the transcriber with its tests."""
+    """Installs what the tasks need: the repo's tools and their tests."""
     with c.cd(ROOT):
-        c.run(f"{PY} -m pip install -r requirements-dev.txt -e 'transcriber[test]'", echo=True)
+        c.run(f"{PY} -m pip install -r requirements-dev.txt", echo=True)
 
 
 def _files():
@@ -95,86 +89,12 @@ def site_build(c):
         c.run("hugo --gc --minify", echo=True)
 
 
-# The transcriber.
-
-
-@task(help={"k": "only tests whose names match this expression, as with pytest -k"})
-def transcriber_test(c, k=None):
-    """Runs the transcriber's Python tests (pytest)."""
-    with c.cd(TRANSCRIBER):
-        c.run(f"{PY} -m pytest" + (f" -k '{k}'" if k else ""), echo=True)
-
-
-@task(
-    help={
-        "source": "the recording to take the clip from, in any format the transcriber reads",
-        "name": "the fixture's file name in transcriber/tests/fixtures/audio, such as c-harp-4-blow (.flac is added)",
-        "start": "where the clip starts, in seconds or m:ss (default: the start)",
-        "end": "where the clip ends, in seconds or m:ss (default: the end); at most 10 seconds after the start",
-        "url": "where the recording came from",
-        "license": "its license, such as CC0",
-        "credit": "who made it",
-        "notes": "what's played: the harp, holes, bends and so on",
-    }
-)
-def transcriber_fixture(c, source, name, start=None, end=None, url=None, license=None, credit=None, notes=None):
-    """Makes an audio fixture from part of a recording: mono FLAC, at most 10 seconds,
-    with its entry in SOURCES.md."""
-    from transcriber.audio import AudioError
-    from transcriber.cli import seconds
-    from transcriber.fixtures import make
-
-    try:
-        dst = make(
-            Path(source).resolve(), name, start and seconds(start), end and seconds(end),
-            root=TRANSCRIBER, url=url, license=license, credit=credit, notes=notes,
-        )
-    except (AudioError, ValueError) as e:
-        raise Exit(f"error: {e}", code=1)
-    print(f"Wrote {dst.relative_to(ROOT)} ({dst.stat().st_size / 1024:.0f} KB) and its entry in SOURCES.md")
-
-
-@task
-def transcriber_synth_fixtures(c):
-    """Remakes the transcriber's synthesized fixtures (tests/fixtures/make_audio.py)."""
-    with c.cd(TRANSCRIBER):
-        c.run(f"{PY} tests/fixtures/make_audio.py", echo=True)
-
-
-@task(help={"summary": "also add the report, as Markdown, to the GitHub Actions job summary"})
-def transcriber_requirements(c, summary=False):
-    """Runs the transcriber's tests and reports which of its requirements are met: the
-    scenarios in tests/features, by issue."""
-    sys.path.insert(0, str(ROOT))
-    from tools.requirements import collect, report, unmet
-
-    with tempfile.TemporaryDirectory() as tmp:
-        results = Path(tmp) / "results.json"
-        with c.cd(TRANSCRIBER):
-            ran = c.run(f"{PY} -m pytest -q -p no:cacheprovider --cucumber-json={shlex.quote(str(results))}", warn=True, hide="stdout")
-        features = collect(TRANSCRIBER / "tests" / "features", results, TRANSCRIBER)
-    print(report(features))
-    if summary and os.environ.get("GITHUB_STEP_SUMMARY"):
-        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-            f.write("## Transcriber requirements\n\n" + report(features, markdown=True))
-    if unmet(features) or ran.failed:
-        raise Exit("Some requirements aren't met, or other tests failed: run `invoke transcriber.test` for the details.", code=1)
-
-
-@task(help={"source": "a folder holding VCSL's Special 20 sustains, as WAV files"})
-def transcriber_vcsl_fixtures(c, source):
-    """Remakes the VCSL harmonica fixtures (tests/fixtures/import_vcsl.py)."""
-    source = Path(source).resolve()
-    with c.cd(TRANSCRIBER):
-        c.run(f"{PY} tests/fixtures/import_vcsl.py {shlex.quote(str(source))}", echo=True)
-
-
 # Everything.
 
 
-@task(check_files, tools_test, site_test, transcriber_test)
+@task(check_files, tools_test, site_test)
 def ci(c):
-    """Runs everything CI runs: the file rules, then the tooling's, site's and transcriber's tests."""
+    """Runs everything CI runs: the file rules, then the tooling's and site's tests."""
 
 
 site = Collection("site")
@@ -182,14 +102,7 @@ site.add_task(site_test, "test")
 site.add_task(site_serve, "serve")
 site.add_task(site_build, "build")
 
-transcriber = Collection("transcriber")
-transcriber.add_task(transcriber_test, "test")
-transcriber.add_task(transcriber_fixture, "fixture")
-transcriber.add_task(transcriber_synth_fixtures, "synth-fixtures")
-transcriber.add_task(transcriber_requirements, "requirements")
-transcriber.add_task(transcriber_vcsl_fixtures, "vcsl-fixtures")
-
 tools = Collection("tools")
 tools.add_task(tools_test, "test")
 
-ns = Collection(setup, check_files, ci, site, transcriber, tools)
+ns = Collection(setup, check_files, ci, site, tools)

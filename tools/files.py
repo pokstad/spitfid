@@ -5,8 +5,7 @@
 - Every audio file is listed in a SOURCES.md in its own folder, under a `## <file name>`
   heading, saying where it came from, its license and what's played.
 
-These apply to the whole repo, the site and the transcriber alike. The transcriber's
-`invoke transcriber.fixture` makes audio fixtures that follow them.
+These apply to the whole repo.
 """
 
 from __future__ import annotations
