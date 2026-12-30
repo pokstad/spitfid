@@ -6,14 +6,13 @@ Feature: Split recordings into the notes a player would write down
 
   Each scenario names what it's tested on. "VCSL" means built from the VCSL blow notes,
   so it can be tested now. "Recordings" means real playing that hasn't been recorded
-  yet. Every scenario is @pending until the work it describes is done.
+  yet. A scenario is @pending until the work it describes is done.
 
   Rule: A note articulated again is a new note
 
-    @pending
     Scenario: A hole articulated three times with no silence between is three notes
-      Not built yet. Tested on VCSL: one held note, with a 30 ms dip of 20 dB where each
-      new note is articulated.
+      Tested on VCSL: one held note, with a 30 ms dip of 20 dB where each new note is
+      articulated. VCSL's vibrato dips by up to 10 dB, and mustn't split a note.
 
       Given hole 4 blow on a C harp, articulated 3 times with no gap
       When the phrase is transcribed
@@ -31,23 +30,31 @@ Feature: Split recordings into the notes a player would write down
 
   Rule: Vibrato and slurs don't split a note, or join two
 
-    @pending
-    Scenario Outline: A long note with <vibrato> is one note
-      Not built yet. Tested on <tested on>.
+    Scenario Outline: A long note with <vibrato> on the <harp> harp is one note
+      Tested on VCSL: every 1.5 second note played with <style>. VCSL doesn't say how
+      its plain vibrato is made.
 
-      Given a <seconds> second <vibrato> note
+      Given every note on the <harp> harp played <style>
+      When each is transcribed
+      Then each is one note, shown as its hole's tab
+
+      Examples:
+        | vibrato        | harp | style        |
+        | hand vibrato   | F    | hand-vibrato |
+        | VCSL's vibrato | C    | vibrato      |
+        | VCSL's vibrato | F    | vibrato      |
+
+    @pending
+    Scenario: A long note with throat vibrato is one note
+      Waiting on recordings of throat vibrato.
+
+      Given a 2 second recording of throat vibrato
       When it is transcribed
       Then it is one note, shown as its hole's tab
 
-      Examples:
-        | vibrato        | seconds | tested on                          |
-        | hand vibrato   | 1.5     | VCSL                               |
-        | throat vibrato | 2       | recordings, as VCSL has none        |
-
-    @pending
     Scenario: A slur from one hole to the next is two notes
-      Not built yet. Tested on VCSL, with each note faded into the next over 40 ms, as
-      a player's breath moves between holes.
+      Tested on VCSL, with each note faded into the next over 40 ms, as a player's
+      breath moves between holes.
 
       Given holes 4 5 6 5 4 blow on a C harp, slurred
       When the phrase is transcribed
@@ -97,22 +104,34 @@ Feature: Split recordings into the notes a player would write down
 
   Rule: Each kind of playing meets its accuracy threshold
 
-    @pending
     Scenario Outline: <group>: <found>% of notes found, with at most <extra>% extra
-      Not built yet. A note counts as found when it's on the right hole and starts
-      within 50 ms of when it was played. Tested on <tested on>.
+      A note counts as found when it's on the right hole and starts within 50 ms of when
+      it was played. Tested on VCSL: <clips>.
 
       Given every clip of <group>
-      When each is transcribed
+      When each clip is transcribed
       Then at least <found>% of the notes played are found
       And at most <extra>% of the notes found weren't played
 
       Examples:
-        | group           | found | extra | tested on  |
-        | repeated notes  | 95    | 5     | VCSL       |
-        | slurs           | 95    | 5     | VCSL       |
-        | hand vibrato    | 100   | 0     | VCSL       |
-        | throat vibrato  | 95    | 5     | recordings |
-        | bends           | 90    | 10    | recordings |
-        | noisy room      | 90    | 10    | VCSL       |
-        | reverberant room| 90    | 10    | VCSL       |
+        | group          | found | extra | clips                                                                     |
+        | repeated notes | 95    | 5     | every normal, soft and accented note on both harps, articulated 3 times   |
+        | slurs          | 95    | 5     | every hole slurred up and back, in each of 4 styles on both harps        |
+        | hand vibrato   | 100   | 0     | every hand vibrato note, 1 second each from past its attack              |
+
+    @pending
+    Scenario Outline: <group>, once it can be tested: <found>% of notes found, with at most <extra>% extra
+      Not built yet. A note counts as found when it's on the right hole and starts
+      within 50 ms of when it was played. Tested on <tested on>.
+
+      Given every clip of <group>
+      When each clip is transcribed
+      Then at least <found>% of the notes played are found
+      And at most <extra>% of the notes found weren't played
+
+      Examples:
+        | group            | found | extra | tested on  |
+        | throat vibrato   | 95    | 5     | recordings |
+        | bends            | 90    | 10    | recordings |
+        | noisy room       | 90    | 10    | VCSL       |
+        | reverberant room | 90    | 10    | VCSL       |

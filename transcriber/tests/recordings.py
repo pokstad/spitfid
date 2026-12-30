@@ -67,3 +67,70 @@ def phrase(harp: str, holes: list[str], styles: list[str], length: float, gap: f
         level = np.sqrt(np.mean(out**2)) * 10 ** (-noise / 20)
         out = out + np.random.default_rng(1).normal(0, level, len(out))
     return Audio(np.clip(out, -1, 1).astype(np.float32), c.rate), starts
+
+
+def held(harp: str, holes: list[str], style: str, length: float = 1.0, gap: float = 0.15) -> tuple[Audio, list[float]]:
+    """Blow notes cut from the steady part of each recording, past the attack, each lasting
+    length seconds with gap seconds of silence between, so each starts at a known moment.
+    Returns the sound and when each note starts."""
+    rate = blow(harp, holes[0], style).rate
+    parts, starts, at = [np.zeros(4410)], [], 0.1
+    fade = np.linspace(0, 1, 220)
+    for hole in holes:
+        c = blow(harp, hole, style)
+        first = onset(c) + int(0.2 * c.rate)
+        x = c.samples[first : first + round(length * rate)].astype(np.float64)
+        x[:220] *= fade
+        x[-220:] *= fade[::-1]
+        starts.append(at)
+        parts += [x, np.zeros(round(gap * rate))]
+        at += (len(x) + len(parts[-1])) / rate
+    return Audio(np.concatenate([*parts, np.zeros(4410)]).astype(np.float32), rate), starts
+
+
+def articulated(harp: str, hole: str, style: str, times: int, every: float = 0.35, dip: float = 0.03, depth: float = 20) -> tuple[Audio, list[float]]:
+    """One held blow note, articulated again times - 1 more times with no silence between:
+    every `every` seconds its loudness dips by depth dB for dip seconds, as the tongue or
+    throat stops the breath for a moment. Returns the sound and when each note starts,
+    counting each articulation at the bottom of its dip."""
+    c = blow(harp, hole, style)
+    first = onset(c)
+    x = c.samples[first : first + round(times * every * c.rate)].astype(np.float64)
+    gain = np.ones(len(x))
+    ramp, floor = round(0.005 * c.rate), 10 ** (-depth / 20)
+    starts = [0.1]
+    for k in range(1, times):
+        mid = round(k * every * c.rate)
+        half = round(dip / 2 * c.rate)
+        a, b = mid - half, mid + half
+        gain[a : a + ramp] = np.linspace(1, floor, ramp)
+        gain[a + ramp : b - ramp] = floor
+        gain[b - ramp : b] = np.linspace(floor, 1, ramp)
+        starts.append(0.1 + mid / c.rate)
+    x *= gain
+    x[-220:] *= np.linspace(1, 0, 220)
+    out = np.concatenate([np.zeros(4410), x, np.zeros(4410)])
+    return Audio(out.astype(np.float32), c.rate), starts
+
+
+def slurred(harp: str, holes: list[str], style: str, length: float = 0.3, fade: float = 0.04) -> tuple[Audio, list[float]]:
+    """Blow notes slurred from one hole to the next: each fades into the next over fade
+    seconds, as the breath moves between holes, with no break in the sound. Each note
+    comes from the steady part of its recording, past the attack. Returns the sound and
+    when each note starts, counting each change at the middle of its fade."""
+    rate = blow(harp, holes[0], style).rate
+    f = round(fade * rate)
+    n = round(length * rate)
+    out = np.zeros(4410 + len(holes) * n + f + 4410)
+    up = np.sin(np.linspace(0, np.pi / 2, f))  # equal power, so the fade doesn't dip
+    starts = []
+    for k, hole in enumerate(holes):
+        c = blow(harp, hole, style)
+        first = onset(c) + int(0.2 * c.rate)
+        x = c.samples[first : first + n + f].astype(np.float64)
+        x[:f] *= up
+        x[-f:] *= up[::-1]
+        at = 4410 + k * n
+        out[at : at + len(x)] += x
+        starts.append(at / rate if k == 0 else (at + f / 2) / rate)
+    return Audio(np.clip(out, -1, 1).astype(np.float32), rate), starts
