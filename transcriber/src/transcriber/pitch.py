@@ -1,8 +1,8 @@
 """Finding the pitch of a clip over time, and a first pass at the notes played.
 
-The notes are found simply: a note is a stretch of sound at a steady pitch. A bend or
-slide through several pitches comes out as several notes, and a note repeated with no gap
-comes out as one. Issue #5 improves both.
+A note is a stretch of sound at a steady pitch. A note articulated again, with the tongue
+or the throat, is a new note: its loudness dips sharply with no change in pitch. A bend or
+slide through several pitches still comes out as several notes.
 """
 
 from __future__ import annotations
@@ -29,6 +29,10 @@ LEAP = 0.6  # half steps from the note so far that mean a new note
 MIN_CHANGE = 0.035  # seconds a new pitch must last to count
 MIN_GAP = 0.02  # seconds of silence that end a note
 MIN_NOTE = 0.05  # seconds; anything shorter is dropped
+# A note articulated again dips this much below the loudest moment on each side of it,
+# within DIP_SPAN seconds. VCSL's vibrato dips by up to 10 dB.
+DIP_DB = 14.0
+DIP_SPAN = 0.15
 # pYIN's confidence in a note, as the median over its frames, from 0 to 1. Breath noise
 # can look like a pitch, but only at near-zero confidence.
 MIN_CONFIDENCE = 0.1
@@ -80,7 +84,7 @@ def track(clip: Audio, key: str | None = None) -> Track:
         x, fmin=low, fmax=high, sr=RATE, frame_length=FRAME, hop_length=HOP, max_transition_rate=MAX_RATE
     )
     midi = np.where(voiced, librosa.hz_to_midi(np.where(voiced, f0, 440.0)), np.nan)
-    # Loudness is read over a shorter window than pitch, so quick tongued gaps show.
+    # Loudness is read over a shorter window than pitch, so a quick articulation shows.
     level = librosa.feature.rms(y=x, frame_length=FRAME // 4, hop_length=HOP)[0]
     n = min(len(midi), len(level))
     return Track(np.arange(n) * HOP / RATE, midi[:n], level[:n], confidence[:n])
@@ -116,6 +120,8 @@ def notes(tr: Track, key: str | None = None) -> list[Note]:
             found.append(now)
             now, away = away, []
     found.append(now)
+    dips = _dips(tr.level)
+    found = [part for frames in found for part in _split(frames, dips)]
     holes = holes_for(key) if key else {}
     out = []
     for frames in found:
@@ -135,6 +141,42 @@ def notes(tr: Track, key: str | None = None) -> list[Note]:
             )
         )
     return out
+
+
+def _dips(level: np.ndarray) -> list[int]:
+    """The frames where a note is articulated again: the bottom of each dip in loudness of
+    at least DIP_DB, measured against the loudest moment on each side."""
+    db = 20 * np.log10(np.maximum(level, 1e-9))
+    w = max(1, round(DIP_SPAN * RATE / HOP))
+    padded = np.concatenate([np.full(w, -np.inf), db, np.full(w, -np.inf)])
+    windows = np.lib.stride_tricks.sliding_window_view(padded, w)
+    before, after = windows[: len(db)].max(axis=1), windows[w + 1 : w + 1 + len(db)].max(axis=1)
+    deep = np.minimum(before, after) - db >= DIP_DB
+    out, i = [], 0
+    while i < len(deep):
+        if not deep[i]:
+            i += 1
+            continue
+        j = i
+        while j < len(deep) and deep[j]:
+            j += 1
+        out.append(i + int(np.argmin(db[i:j])))
+        i = j
+    return out
+
+
+def _split(frames: list[int], dips: list[int]) -> list[list[int]]:
+    """A note's frames, split where it's articulated again."""
+    parts, now = [], []
+    cuts = iter(d for d in dips if frames and frames[0] < d <= frames[-1])
+    cut = next(cuts, None)
+    for f in frames:
+        while cut is not None and f >= cut:
+            if now:
+                parts.append(now)
+            now, cut = [], next(cuts, None)
+        now.append(f)
+    return parts + [now]
 
 
 def transcribe(clip: Audio, key: str | None = None) -> list[Note]:

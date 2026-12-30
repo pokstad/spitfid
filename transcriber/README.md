@@ -2,7 +2,7 @@
 
 A Python command-line tool that turns a harmonica recording into a transcription: its audio, MIDI and harmonica tab in one HTML file. It's for making high quality riff and song pages for the site. The plan and progress are in [issue #2](https://github.com/pokstad/spitfid/issues/2).
 
-So far it reads a recording, trims it to the clip to analyze (#3), and finds the notes and their holes (#4). Bends, repeated notes with no gap between them, and writing the transcription come next.
+So far it reads a recording, trims it to the clip to analyze (#3), and finds the notes and their holes (#4). It splits a note articulated again with no gap, and keeps a note with vibrato or a slur whole (#5). Bends, noisy and echoing rooms, and writing the transcription come next.
 
 ```
 python -m transcriber lick.m4a --harp C --from 12.4 --to 15.8 -o lick.html
@@ -60,6 +60,8 @@ The accuracy requirements in `pitch.feature` have tables of notes and phrases pl
 | 9 | Background noise |
 
 The notes are in `tests/fixtures/audio/vcsl`, from [VCSL](https://github.com/sgossner/VCSL) (CC0). They're all blow notes; draw notes and bends aren't covered yet.
+
+The requirements in `notes.feature` test whole kinds of playing against found and extra thresholds. Articulated, slurred and held phrases are built from the VCSL notes by `tests/recordings.py`: an articulation is a 30 ms dip of 20 dB in one held note, and a slur fades one note into the next over 40 ms. A note counts as found when it's on the right hole and starts within 50 ms of when it was played.
 
 ## Adding an audio fixture
 
