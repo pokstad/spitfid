@@ -4,7 +4,7 @@ resources/
 .DS_Store
 .claude/
 
-# The transcriber's Python environment and build files.
+# The tasks' Python environment and build files.
 .venv/
 __pycache__/
 *.egg-info/
